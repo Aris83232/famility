@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:famility/domain/entities/family_graph.dart';
-import 'package:famility/domain/entities/person.dart';
 import 'package:famility/domain/entities/parent_relationship.dart';
+import 'package:famility/domain/entities/person.dart';
 import 'package:famility/domain/entities/partner_relationship.dart';
 import 'package:famility/domain/enums/confidence.dart';
 import 'package:famility/domain/enums/gender.dart';
@@ -202,7 +202,10 @@ void main() {
         path: path!,
       );
 
-      expect(result.category, RelationshipCategory.spouseOrPartner);
+      expect(
+        result.category,
+        RelationshipCategory.spouseOrPartner,
+      );
       expect(result.name, 'Spouse or partner');
     });
 
@@ -239,13 +242,15 @@ void main() {
             fromPersonId: 'child',
             toPersonId: 'mother',
             type: RelationshipPathStepType.parent,
-            parentRelationshipType: ParentRelationshipType.biological,
+            parentRelationshipType:
+                ParentRelationshipType.biological,
           ),
           const RelationshipPathStep(
             fromPersonId: 'mother',
             toPersonId: 'grandmother',
             type: RelationshipPathStepType.parent,
-            parentRelationshipType: ParentRelationshipType.biological,
+            parentRelationshipType:
+                ParentRelationshipType.biological,
           ),
         ],
       );
@@ -255,14 +260,128 @@ void main() {
         path: path,
       );
 
-      expect(result.category, RelationshipCategory.complex);
-      expect(result.name, 'Complex relationship');
+      expect(result.category, RelationshipCategory.grandparent);
+      expect(result.name, 'Grandparent');
+      expect(result.generationDifference, 2);
+    });
+  });
+
+  group('Generation relationships', () {
+    test('classifies grandparent', () {
+      final graph = buildGenerationGraph(2);
+
+      final path = finder.findShortestPath(
+        graph: graph,
+        startPersonId: 'person-0',
+        endPersonId: 'person-2',
+      );
+
+      expect(path, isNotNull);
+      expect(path!.length, 2);
+
+      final result = classifier.classify(
+        graph: graph,
+        path: path,
+      );
+
+      expect(result.category, RelationshipCategory.grandparent);
+      expect(result.name, 'Grandparent');
+      expect(result.generationDifference, 2);
+    });
+
+    test('classifies grandchild', () {
+      final graph = buildGenerationGraph(2);
+
+      final path = finder.findShortestPath(
+        graph: graph,
+        startPersonId: 'person-2',
+        endPersonId: 'person-0',
+      );
+
+      expect(path, isNotNull);
+      expect(path!.length, 2);
+
+      final result = classifier.classify(
+        graph: graph,
+        path: path,
+      );
+
+      expect(result.category, RelationshipCategory.grandchild);
+      expect(result.name, 'Grandchild');
+      expect(result.generationDifference, -2);
+    });
+
+    test('classifies great-grandparent', () {
+      final graph = buildGenerationGraph(3);
+
+      final path = finder.findShortestPath(
+        graph: graph,
+        startPersonId: 'person-0',
+        endPersonId: 'person-3',
+      );
+
+      expect(path, isNotNull);
+      expect(path!.length, 3);
+
+      final result = classifier.classify(
+        graph: graph,
+        path: path,
+      );
+
+      expect(result.category, RelationshipCategory.grandparent);
+      expect(result.name, 'Great-grandparent');
+      expect(result.generationDifference, 3);
+    });
+
+    test('classifies great-grandchild', () {
+      final graph = buildGenerationGraph(3);
+
+      final path = finder.findShortestPath(
+        graph: graph,
+        startPersonId: 'person-3',
+        endPersonId: 'person-0',
+      );
+
+      expect(path, isNotNull);
+      expect(path!.length, 3);
+
+      final result = classifier.classify(
+        graph: graph,
+        path: path,
+      );
+
+      expect(result.category, RelationshipCategory.grandchild);
+      expect(result.name, 'Great-grandchild');
+      expect(result.generationDifference, -3);
+    });
+
+    test('supports multiple great generations', () {
+      final graph = buildGenerationGraph(5);
+
+      final path = finder.findShortestPath(
+        graph: graph,
+        startPersonId: 'person-0',
+        endPersonId: 'person-5',
+      );
+
+      expect(path, isNotNull);
+      expect(path!.length, 5);
+
+      final result = classifier.classify(
+        graph: graph,
+        path: path,
+      );
+
+      expect(result.category, RelationshipCategory.grandparent);
+      expect(result.name, 'Great-Great-Great-grandparent');
+      expect(result.generationDifference, 5);
     });
   });
 }
 
 FamilyGraph buildGraph({
-  ParentRelationshipType parentType = ParentRelationshipType.biological,
+  ParentRelationshipType parentType =
+      ParentRelationshipType.biological,
 }) {
   final now = DateTime(2026, 1, 1);
 
@@ -312,5 +431,44 @@ FamilyGraph buildGraph({
     people: people,
     parentRelationships: [parentRelationship],
     partnerRelationships: [partnerRelationship],
+  );
+}
+
+FamilyGraph buildGenerationGraph(int generations) {
+  final now = DateTime(2026, 1, 1);
+
+  final people = List.generate(
+    generations + 1,
+    (index) => Person(
+      id: 'person-$index',
+      familyId: 'family',
+      firstName: 'Person',
+      lastName: '$index',
+      gender: Gender.unknown,
+      createdAt: now,
+      updatedAt: now,
+    ),
+  );
+
+  final parentRelationships = List.generate(
+    generations,
+    (index) => ParentRelationship(
+      id: 'parent-$index',
+      familyId: 'family',
+      parentId: 'person-${index + 1}',
+      childId: 'person-$index',
+      type: ParentRelationshipType.biological,
+      role: ParentRole.unspecified,
+      confidence: Confidence.confirmed,
+      createdAt: now,
+      updatedAt: now,
+    ),
+  );
+
+  return FamilyGraph(
+    familyId: 'family',
+    people: people,
+    parentRelationships: parentRelationships,
+    partnerRelationships: const [],
   );
 }

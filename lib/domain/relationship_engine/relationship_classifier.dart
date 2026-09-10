@@ -1,15 +1,16 @@
 import '../entities/family_graph.dart';
+import '../enums/parent_relationship_type.dart';
 import 'relationship_category.dart';
 import 'relationship_classification.dart';
 import 'relationship_path.dart';
 import 'relationship_path_step.dart';
-import '../enums/parent_relationship_type.dart';
 
 class RelationshipClassifier {
   RelationshipClassification classify({
     required FamilyGraph graph,
     required RelationshipPath path,
   }) {
+    // Same person.
     if (path.isEmpty) {
       return const RelationshipClassification(
         category: RelationshipCategory.self,
@@ -18,15 +19,15 @@ class RelationshipClassifier {
       );
     }
 
+    // Direct relationship.
     if (path.isDirect) {
-      return _classifyDirect(graph, path);
+      return _classifyDirect(path);
     }
 
-    return _classifyMultiStep(graph, path);
+    return _classifyMultiStep(path);
   }
 
   RelationshipClassification _classifyDirect(
-    FamilyGraph graph,
     RelationshipPath path,
   ) {
     final step = path.steps.first;
@@ -49,17 +50,10 @@ class RelationshipClassifier {
   RelationshipClassification _classifyParentStep(
     RelationshipPathStep step,
   ) {
-    final type = step.parentRelationshipType;
-
-    switch (type) {
+    switch (step.parentRelationshipType) {
       case null:
-        return const RelationshipClassification(
-          category: RelationshipCategory.parent,
-          name: 'Parent',
-          generationDifference: 1,
-        );
-
       case ParentRelationshipType.biological:
+      case ParentRelationshipType.unknown:
         return const RelationshipClassification(
           category: RelationshipCategory.parent,
           name: 'Parent',
@@ -79,30 +73,16 @@ class RelationshipClassifier {
           name: 'Step-parent',
           generationDifference: 1,
         );
-
-      case ParentRelationshipType.unknown:
-        return const RelationshipClassification(
-          category: RelationshipCategory.parent,
-          name: 'Parent',
-          generationDifference: 1,
-        );
     }
   }
 
   RelationshipClassification _classifyChildStep(
     RelationshipPathStep step,
   ) {
-    final type = step.parentRelationshipType;
-
-    switch (type) {
+    switch (step.parentRelationshipType) {
       case null:
-        return const RelationshipClassification(
-          category: RelationshipCategory.child,
-          name: 'Child',
-          generationDifference: -1,
-        );
-
       case ParentRelationshipType.biological:
+      case ParentRelationshipType.unknown:
         return const RelationshipClassification(
           category: RelationshipCategory.child,
           name: 'Child',
@@ -122,23 +102,107 @@ class RelationshipClassifier {
           name: 'Step-child',
           generationDifference: -1,
         );
-
-      case ParentRelationshipType.unknown:
-        return const RelationshipClassification(
-          category: RelationshipCategory.child,
-          name: 'Child',
-          generationDifference: -1,
-        );
     }
   }
 
   RelationshipClassification _classifyMultiStep(
-    FamilyGraph graph,
     RelationshipPath path,
   ) {
+    final steps = path.steps;
+
+    // Partner connections currently make the relationship
+    // complex unless they are a direct partner relationship.
+    if (steps.any(
+      (step) => step.type == RelationshipPathStepType.partner,
+    )) {
+      return const RelationshipClassification(
+        category: RelationshipCategory.complex,
+        name: 'Complex relationship',
+      );
+    }
+
+    final hasParentSteps = steps.any(
+      (step) => step.type == RelationshipPathStepType.parent,
+    );
+
+    final hasChildSteps = steps.any(
+      (step) => step.type == RelationshipPathStepType.child,
+    );
+
+    // Mixed upward/downward paths require common-ancestor
+    // analysis, which will be implemented in the next stage.
+    if (hasParentSteps && hasChildSteps) {
+      return const RelationshipClassification(
+        category: RelationshipCategory.complex,
+        name: 'Complex relationship',
+      );
+    }
+
+    final generationCount = steps.length;
+
+    if (hasParentSteps) {
+      return _classifyAncestorRelationship(generationCount);
+    }
+
+    if (hasChildSteps) {
+      return _classifyDescendantRelationship(generationCount);
+    }
+
     return const RelationshipClassification(
       category: RelationshipCategory.complex,
       name: 'Complex relationship',
+    );
+  }
+
+  RelationshipClassification _classifyAncestorRelationship(
+    int generations,
+  ) {
+    if (generations == 1) {
+      return const RelationshipClassification(
+        category: RelationshipCategory.parent,
+        name: 'Parent',
+        generationDifference: 1,
+      );
+    }
+
+    if (generations == 2) {
+      return const RelationshipClassification(
+        category: RelationshipCategory.grandparent,
+        name: 'Grandparent',
+        generationDifference: 2,
+      );
+    }
+
+    return RelationshipClassification(
+      category: RelationshipCategory.grandparent,
+      name: '${'Great-' * (generations - 2)}grandparent',
+      generationDifference: generations,
+    );
+  }
+
+  RelationshipClassification _classifyDescendantRelationship(
+    int generations,
+  ) {
+    if (generations == 1) {
+      return const RelationshipClassification(
+        category: RelationshipCategory.child,
+        name: 'Child',
+        generationDifference: -1,
+      );
+    }
+
+    if (generations == 2) {
+      return const RelationshipClassification(
+        category: RelationshipCategory.grandchild,
+        name: 'Grandchild',
+        generationDifference: -2,
+      );
+    }
+
+    return RelationshipClassification(
+      category: RelationshipCategory.grandchild,
+      name: '${'Great-' * (generations - 2)}grandchild',
+      generationDifference: -generations,
     );
   }
 }
