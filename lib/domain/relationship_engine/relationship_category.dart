@@ -1,0 +1,17 @@
+enum RelationshipCategory {
+  self,
+  parent,
+  child,
+  grandparent,
+  grandchild,
+  sibling,
+  halfSibling,
+  auntOrUncle,
+  nieceOrNephew,
+  cousin,
+  spouseOrPartner,
+  adoptive,
+  step,
+  complex,
+  unrelated,
+}
