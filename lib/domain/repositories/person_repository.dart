@@ -1,7 +1,10 @@
 import '../entities/person.dart';
 
 abstract interface class PersonRepository {
-  Future<Person?> getById(String personId);
+  Future<Person?> getById(
+    String personId, {
+    bool includeDeleted = false,
+  });
 
   Future<List<Person>> getByFamilyId(
     String familyId, {

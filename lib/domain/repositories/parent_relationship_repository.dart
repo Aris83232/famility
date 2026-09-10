@@ -2,8 +2,9 @@ import '../entities/parent_relationship.dart';
 
 abstract interface class ParentRelationshipRepository {
   Future<ParentRelationship?> getById(
-    String relationshipId,
-  );
+    String relationshipId, {
+    bool includeDeleted = false,
+  });
 
   Future<List<ParentRelationship>> getByFamilyId(
     String familyId, {
@@ -15,15 +16,9 @@ abstract interface class ParentRelationshipRepository {
     bool includeDeleted = false,
   });
 
-  Future<void> save(
-    ParentRelationship relationship,
-  );
+  Future<void> save(ParentRelationship relationship);
 
-  Future<void> softDelete(
-    String relationshipId,
-  );
+  Future<void> softDelete(String relationshipId);
 
-  Future<void> restore(
-    String relationshipId,
-  );
+  Future<void> restore(String relationshipId);
 }
