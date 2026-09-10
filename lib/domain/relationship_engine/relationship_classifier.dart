@@ -4,13 +4,19 @@ import 'relationship_category.dart';
 import 'relationship_classification.dart';
 import 'relationship_path.dart';
 import 'relationship_path_step.dart';
+import 'sibling_analysis.dart';
 
 class RelationshipClassifier {
+  final SiblingAnalyzer siblingAnalyzer;
+
+  RelationshipClassifier({
+    SiblingAnalyzer? siblingAnalyzer,
+  }) : siblingAnalyzer = siblingAnalyzer ?? SiblingAnalyzer();
+
   RelationshipClassification classify({
     required FamilyGraph graph,
     required RelationshipPath path,
   }) {
-    // Same person.
     if (path.isEmpty) {
       return const RelationshipClassification(
         category: RelationshipCategory.self,
@@ -19,12 +25,11 @@ class RelationshipClassifier {
       );
     }
 
-    // Direct relationship.
     if (path.isDirect) {
       return _classifyDirect(path);
     }
 
-    return _classifyMultiStep(path);
+    return _classifyMultiStep(graph, path);
   }
 
   RelationshipClassification _classifyDirect(
@@ -106,13 +111,12 @@ class RelationshipClassifier {
   }
 
   RelationshipClassification _classifyMultiStep(
+    FamilyGraph graph,
     RelationshipPath path,
   ) {
-    final steps = path.steps;
-
-    // Partner connections currently make the relationship
-    // complex unless they are a direct partner relationship.
-    if (steps.any(
+    // Partner connections inside a multi-step path are not
+    // currently classified as conventional blood relationships.
+    if (path.steps.any(
       (step) => step.type == RelationshipPathStepType.partner,
     )) {
       return const RelationshipClassification(
@@ -121,33 +125,49 @@ class RelationshipClassifier {
       );
     }
 
-    final hasParentSteps = steps.any(
-      (step) => step.type == RelationshipPathStepType.parent,
+    // Check for sibling relationships.
+    final siblingAnalysis = siblingAnalyzer.analyze(
+      graph: graph,
+      personAId: path.startPersonId,
+      personBId: path.endPersonId,
     );
 
-    final hasChildSteps = steps.any(
-      (step) => step.type == RelationshipPathStepType.child,
-    );
+    if (siblingAnalysis != null) {
+      if (siblingAnalysis.isFullSibling) {
+        return const RelationshipClassification(
+          category: RelationshipCategory.sibling,
+          name: 'Sibling',
+          generationDifference: 0,
+        );
+      }
 
-    // Mixed upward/downward paths require common-ancestor
-    // analysis, which will be implemented in the next stage.
-    if (hasParentSteps && hasChildSteps) {
       return const RelationshipClassification(
-        category: RelationshipCategory.complex,
-        name: 'Complex relationship',
+        category: RelationshipCategory.halfSibling,
+        name: 'Half-sibling',
+        generationDifference: 0,
       );
     }
 
-    final generationCount = steps.length;
+    final hasParentSteps = path.steps.any(
+      (step) => step.type == RelationshipPathStepType.parent,
+    );
 
-    if (hasParentSteps) {
-      return _classifyAncestorRelationship(generationCount);
+    final hasChildSteps = path.steps.any(
+      (step) => step.type == RelationshipPathStepType.child,
+    );
+
+    // Pure ancestor path.
+    if (hasParentSteps && !hasChildSteps) {
+      return _classifyAncestorRelationship(path.length);
     }
 
-    if (hasChildSteps) {
-      return _classifyDescendantRelationship(generationCount);
+    // Pure descendant path.
+    if (hasChildSteps && !hasParentSteps) {
+      return _classifyDescendantRelationship(path.length);
     }
 
+    // Mixed parent/child paths will be handled by common-ancestor
+    // analysis in the next stage.
     return const RelationshipClassification(
       category: RelationshipCategory.complex,
       name: 'Complex relationship',
