@@ -1,5 +1,6 @@
 import '../entities/family_graph.dart';
 import '../enums/parent_relationship_type.dart';
+import 'cousin_analysis.dart';
 import 'relationship_category.dart';
 import 'relationship_classification.dart';
 import 'relationship_path.dart';
@@ -8,10 +9,15 @@ import 'sibling_analysis.dart';
 
 class RelationshipClassifier {
   final SiblingAnalyzer siblingAnalyzer;
+  final CousinAnalyzer cousinAnalyzer;
 
   RelationshipClassifier({
     SiblingAnalyzer? siblingAnalyzer,
-  }) : siblingAnalyzer = siblingAnalyzer ?? SiblingAnalyzer();
+    CousinAnalyzer? cousinAnalyzer,
+  })  : siblingAnalyzer =
+            siblingAnalyzer ?? SiblingAnalyzer(),
+        cousinAnalyzer =
+            cousinAnalyzer ?? CousinAnalyzer();
 
   RelationshipClassification classify({
     required FamilyGraph graph,
@@ -114,8 +120,13 @@ class RelationshipClassifier {
     FamilyGraph graph,
     RelationshipPath path,
   ) {
-    // Partner connections inside a multi-step path are not
-    // currently classified as conventional blood relationships.
+    /*
+     * A partner connection inside a path means this particular
+     * path is not a pure biological relationship path.
+     *
+     * We therefore don't classify it as aunt/uncle/cousin
+     * from this path.
+     */
     if (path.steps.any(
       (step) => step.type == RelationshipPathStepType.partner,
     )) {
@@ -125,7 +136,11 @@ class RelationshipClassifier {
       );
     }
 
-    // Check for sibling relationships.
+    /*
+     * Siblings are checked before common-ancestor
+     * classification because two siblings have a common
+     * biological parent at distances 1 and 1.
+     */
     final siblingAnalysis = siblingAnalyzer.analyze(
       graph: graph,
       personAId: path.startPersonId,
@@ -148,6 +163,10 @@ class RelationshipClassifier {
       );
     }
 
+    /*
+     * Direct biological ancestor/descendant relationships
+     * are checked before aunt/uncle/cousin classification.
+     */
     final hasParentSteps = path.steps.any(
       (step) => step.type == RelationshipPathStepType.parent,
     );
@@ -156,22 +175,147 @@ class RelationshipClassifier {
       (step) => step.type == RelationshipPathStepType.child,
     );
 
-    // Pure ancestor path.
     if (hasParentSteps && !hasChildSteps) {
       return _classifyAncestorRelationship(path.length);
     }
 
-    // Pure descendant path.
     if (hasChildSteps && !hasParentSteps) {
       return _classifyDescendantRelationship(path.length);
     }
 
-    // Mixed parent/child paths will be handled by common-ancestor
-    // analysis in the next stage.
+    /*
+     * Mixed parent/child path.
+     *
+     * This is where aunt/uncle, niece/nephew and cousins
+     * are determined.
+     */
+    return _classifyCommonAncestorRelationship(
+      graph: graph,
+      path: path,
+    );
+  }
+
+  RelationshipClassification _classifyCommonAncestorRelationship({
+    required FamilyGraph graph,
+    required RelationshipPath path,
+  }) {
+    final ancestor =
+        cousinAnalyzer.findNearestCommonBiologicalAncestor(
+      graph: graph,
+      personAId: path.startPersonId,
+      personBId: path.endPersonId,
+    );
+
+    if (ancestor == null) {
+      return const RelationshipClassification(
+        category: RelationshipCategory.complex,
+        name: 'Complex relationship',
+      );
+    }
+
+    final a = ancestor.distanceFromA;
+    final b = ancestor.distanceFromB;
+
+    /*
+     * Aunt / uncle:
+     *
+     * A -> parent -> grandparent
+     * B -> parent
+     *
+     * Distances from common ancestor:
+     * A = 2
+     * B = 1
+     */
+    if ((a == 1 && b == 2) ||
+        (a == 2 && b == 1)) {
+      final aIsAuntOrUncle = a == 1;
+
+      if (aIsAuntOrUncle) {
+        return const RelationshipClassification(
+          category: RelationshipCategory.auntOrUncle,
+          name: 'Aunt or uncle',
+          generationDifference: 1,
+        );
+      }
+
+      return const RelationshipClassification(
+        category: RelationshipCategory.nieceOrNephew,
+        name: 'Niece or nephew',
+        generationDifference: -1,
+      );
+    }
+
+    /*
+     * Cousins:
+     *
+     * First cousins:
+     * 2 / 2
+     *
+     * Second cousins:
+     * 3 / 3
+     *
+     * First cousin once removed:
+     * 2 / 3
+     *
+     * First cousin twice removed:
+     * 2 / 4
+     *
+     * etc.
+     */
+    if (a >= 2 && b >= 2) {
+      final cousinDegree =
+          (a < b ? a : b) - 1;
+
+      final removal =
+          (a - b).abs();
+
+      return RelationshipClassification(
+        category: RelationshipCategory.cousin,
+        name: _cousinName(
+          degree: cousinDegree,
+          removal: removal,
+        ),
+        generationDifference: a - b,
+        cousinDegree: cousinDegree,
+        removal: removal,
+      );
+    }
+
     return const RelationshipClassification(
       category: RelationshipCategory.complex,
       name: 'Complex relationship',
     );
+  }
+
+  String _cousinName({
+    required int degree,
+    required int removal,
+  }) {
+    final ordinal = _ordinal(degree);
+
+    if (removal == 0) {
+      return '$ordinal cousin';
+    }
+
+    final removalText =
+        removal == 1
+            ? 'once removed'
+            : '$removal times removed';
+
+    return '$ordinal cousin $removalText';
+  }
+
+  String _ordinal(int value) {
+    switch (value) {
+      case 1:
+        return '1st';
+      case 2:
+        return '2nd';
+      case 3:
+        return '3rd';
+      default:
+        return '${value}th';
+    }
   }
 
   RelationshipClassification _classifyAncestorRelationship(
