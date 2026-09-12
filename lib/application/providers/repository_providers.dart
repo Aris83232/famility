@@ -1,0 +1,19 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../data/repositories/drift_family_repository.dart';
+import '../../data/repositories/drift_person_repository.dart';
+import '../../domain/repositories/family_repository.dart';
+import '../../domain/repositories/person_repository.dart';
+import 'database_provider.dart';
+
+final familyRepositoryProvider = Provider<FamilyRepository>((ref) {
+  final database = ref.watch(databaseProvider);
+
+  return DriftFamilyRepository(database);
+});
+
+final personRepositoryProvider = Provider<PersonRepository>((ref) {
+  final database = ref.watch(databaseProvider);
+
+  return DriftPersonRepository(database);
+});

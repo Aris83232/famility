@@ -8,6 +8,10 @@ import 'package:famility/domain/repositories/person_repository.dart';
 class FakePersonRepository implements PersonRepository {
   final Map<String, Person> people = {};
 
+  int saveCalls = 0;
+  int deleteCalls = 0;
+  int restoreCalls = 0;
+
   @override
   Future<Person?> getById(
     String personId, {
@@ -31,95 +35,57 @@ class FakePersonRepository implements PersonRepository {
     String familyId, {
     bool includeDeleted = false,
   }) async {
-    return people.values.where((person) {
-      if (person.familyId != familyId) {
-        return false;
-      }
-
-      if (!includeDeleted && person.isDeleted) {
-        return false;
-      }
-
-      return true;
-    }).toList();
+    return people.values
+        .where(
+          (person) =>
+              person.familyId == familyId &&
+              (includeDeleted || !person.isDeleted),
+        )
+        .toList();
   }
 
   @override
   Future<void> save(Person person) async {
+    saveCalls++;
     people[person.id] = person;
   }
 
   @override
   Future<void> softDelete(String personId) async {
-    final person = people[personId];
-
-    if (person == null) {
-      return;
-    }
-
-    final now = DateTime.now();
-
-    people[personId] = Person(
-      id: person.id,
-      familyId: person.familyId,
-      firstName: person.firstName,
-      middleName: person.middleName,
-      lastName: person.lastName,
-      displayName: person.displayName,
-      gender: person.gender,
-      birthDate: person.birthDate,
-      deathDate: person.deathDate,
-      birthPlace: person.birthPlace,
-      deathPlace: person.deathPlace,
-      biography: person.biography,
-      notes: person.notes,
-      createdAt: person.createdAt,
-      updatedAt: now,
-      deletedAt: now,
-    );
+    deleteCalls++;
   }
 
   @override
   Future<void> restore(String personId) async {
-    final person = people[personId];
-
-    if (person == null) {
-      return;
-    }
-
-    people[personId] = Person(
-      id: person.id,
-      familyId: person.familyId,
-      firstName: person.firstName,
-      middleName: person.middleName,
-      lastName: person.lastName,
-      displayName: person.displayName,
-      gender: person.gender,
-      birthDate: person.birthDate,
-      deathDate: person.deathDate,
-      birthPlace: person.birthPlace,
-      deathPlace: person.deathPlace,
-      biography: person.biography,
-      notes: person.notes,
-      createdAt: person.createdAt,
-      updatedAt: DateTime.now(),
-      deletedAt: null,
-    );
+    restoreCalls++;
   }
 }
 
-Person createTestPerson({
-  required String id,
-  required String familyId,
-  required String firstName,
-}) {
-  final now = DateTime(2026, 9, 12);
+Person createValidPerson({String id = 'person-001'}) {
+  final now = DateTime.utc(2026, 1, 1);
 
   return Person(
     id: id,
-    familyId: familyId,
-    firstName: firstName,
-    gender: Gender.unknown,
+    familyId: 'family-001',
+    firstName: 'John',
+    lastName: 'Doe',
+    displayName: 'John Doe',
+    gender: Gender.male,
+    createdAt: now,
+    updatedAt: now,
+  );
+}
+
+Person createPersonWithoutFamily() {
+  final now = DateTime.utc(2026, 1, 1);
+
+  return Person(
+    id: 'person-invalid-family',
+    familyId: '',
+    firstName: 'John',
+    lastName: 'Doe',
+    displayName: 'John Doe',
+    gender: Gender.male,
     createdAt: now,
     updatedAt: now,
   );
@@ -134,95 +100,89 @@ void main() {
     service = PersonService(repository);
   });
 
-  test('saves and retrieves a person', () async {
-    final person = createTestPerson(
-      id: 'person-1',
-      familyId: 'family-1',
-      firstName: 'Aris',
+  test('savePerson saves a valid person', () async {
+    final person = createValidPerson();
+
+    final result = await service.savePerson(person);
+
+    expect(result.isValid, isTrue);
+    expect(result.errors, isEmpty);
+    expect(repository.saveCalls, 1);
+    expect(repository.people[person.id], person);
+  });
+
+  test('savePerson does not save a person without a family', () async {
+    final person = createPersonWithoutFamily();
+
+    final result = await service.savePerson(person);
+
+    expect(result.isValid, isFalse);
+
+    expect(
+      result.errors.any((error) => error.code == 'family_id_required'),
+      isTrue,
     );
 
-    await service.savePerson(person);
+    expect(repository.saveCalls, 0);
+  });
 
-    final result = await service.getPerson('person-1');
+  test('savePerson allows an unknown-person placeholder', () async {
+    final person = createValidPerson().copyWith(
+      firstName: null,
+      middleName: null,
+      lastName: null,
+      displayName: null,
+    );
+
+    final result = await service.savePerson(person);
+
+    expect(result.isValid, isTrue);
+    expect(repository.saveCalls, 1);
+  });
+
+  test('validatePerson validates without saving', () async {
+    final person = createPersonWithoutFamily();
+
+    final result = await service.validatePerson(person);
+
+    expect(result.isValid, isFalse);
+    expect(repository.saveCalls, 0);
+  });
+
+  test('getPerson delegates to repository', () async {
+    final person = createValidPerson();
+
+    repository.people[person.id] = person;
+
+    final result = await service.getPerson(person.id);
 
     expect(result, person);
   });
 
-  test('gets all people in a family', () async {
-    await service.savePerson(
-      createTestPerson(
-        id: 'person-1',
-        familyId: 'family-1',
-        firstName: 'Aris',
-      ),
-    );
+  test('getPeople delegates to repository', () async {
+    final person1 = createValidPerson(id: 'person-001');
 
-    await service.savePerson(
-      createTestPerson(
-        id: 'person-2',
-        familyId: 'family-1',
-        firstName: 'Person Two',
-      ),
-    );
+    final person2 = createValidPerson(id: 'person-002');
 
-    await service.savePerson(
-      createTestPerson(
-        id: 'person-3',
-        familyId: 'family-2',
-        firstName: 'Person Three',
-      ),
-    );
+    repository.people[person1.id] = person1;
+    repository.people[person2.id] = person2;
 
-    final results = await service.getPeople('family-1');
+    final result = await service.getPeople('family-001');
 
-    expect(results.length, 2);
-    expect(
-      results.map((person) => person.id),
-      containsAll(<String>[
-        'person-1',
-        'person-2',
-      ]),
-    );
+    expect(result, hasLength(2));
+    expect(result, contains(person1));
+    expect(result, contains(person2));
   });
 
-  test('soft deletes a person', () async {
-    final person = createTestPerson(
-      id: 'person-4',
-      familyId: 'family-1',
-      firstName: 'Deleted',
-    );
+  test('deletePerson delegates to repository', () async {
+    await service.deletePerson('person-001');
 
-    await service.savePerson(person);
-    await service.deletePerson(person.id);
-
-    expect(
-      await service.getPerson(person.id),
-      isNull,
-    );
-
-    expect(
-      await service.getPerson(
-        person.id,
-        includeDeleted: true,
-      ),
-      isNotNull,
-    );
+    expect(repository.deleteCalls, 1);
   });
 
-  test('restores a deleted person', () async {
-    final person = createTestPerson(
-      id: 'person-5',
-      familyId: 'family-1',
-      firstName: 'Restored',
-    );
+  test('restorePerson delegates to repository', () async {
+    await service.restorePerson('person-001');
 
-    await service.savePerson(person);
-    await service.deletePerson(person.id);
-    await service.restorePerson(person.id);
-
-    final result = await service.getPerson(person.id);
-
-    expect(result, isNotNull);
-    expect(result!.isDeleted, isFalse);
+    expect(repository.restoreCalls, 1);
   });
 }
