@@ -11,6 +11,7 @@ class RelationshipValidator {
     required ParentRelationship proposed,
     required List<Person> people,
     required List<ParentRelationship> parentRelationships,
+    String? excludeRelationshipId,
   }) {
     final errors = <ValidationError>[];
     final warnings = <ValidationError>[];
@@ -18,7 +19,6 @@ class RelationshipValidator {
     final parent = _findPerson(proposed.parentId, people);
     final child = _findPerson(proposed.childId, people);
 
-    // Basic reference validation.
     if (parent == null) {
       errors.add(
         const ValidationError(
@@ -38,13 +38,9 @@ class RelationshipValidator {
     }
 
     if (errors.isNotEmpty) {
-      return ValidationResult(
-        errors: errors,
-        warnings: warnings,
-      );
+      return ValidationResult(errors: errors, warnings: warnings);
     }
 
-    // Self-parenting.
     if (proposed.parentId == proposed.childId) {
       errors.add(
         const ValidationError(
@@ -54,21 +50,21 @@ class RelationshipValidator {
       );
     }
 
-    // Family isolation.
     if (parent!.familyId != proposed.familyId ||
         child!.familyId != proposed.familyId) {
       errors.add(
         const ValidationError(
           code: 'family_mismatch',
-          message: 'All people in a relationship must belong to the same family.',
+          message:
+              'All people in a relationship must belong to the same family.',
         ),
       );
     }
 
-    // Duplicate relationship.
     final duplicate = parentRelationships.any(
       (relationship) =>
           !relationship.isDeleted &&
+          relationship.id != excludeRelationshipId &&
           relationship.parentId == proposed.parentId &&
           relationship.childId == proposed.childId,
     );
@@ -82,31 +78,35 @@ class RelationshipValidator {
       );
     }
 
-    // Biological parent count.
     if (proposed.type == ParentRelationshipType.biological) {
-      final biologicalParentCount = parentRelationships.where(
-        (relationship) =>
-            !relationship.isDeleted &&
-            relationship.childId == proposed.childId &&
-            relationship.type == ParentRelationshipType.biological,
-      ).length;
+      final biologicalParentCount = parentRelationships
+          .where(
+            (relationship) =>
+                !relationship.isDeleted &&
+                relationship.id != excludeRelationshipId &&
+                relationship.childId == proposed.childId &&
+                relationship.type == ParentRelationshipType.biological,
+          )
+          .length;
 
       if (biologicalParentCount >= 2) {
         warnings.add(
           const ValidationError(
             code: 'more_than_two_biological_parents',
-            message:
-                'This person already has two biological parents. Adding another is unusual but permitted.',
+            message: 'This person already has two biological parents. Adding another is unusual but permitted.',
           ),
         );
       }
     }
 
-    // Circular ancestry.
+    final relationshipsForCycleCheck = parentRelationships
+        .where((relationship) => relationship.id != excludeRelationshipId)
+        .toList();
+
     if (_createsCycle(
       parentId: proposed.parentId,
       childId: proposed.childId,
-      relationships: parentRelationships,
+      relationships: relationshipsForCycleCheck,
     )) {
       errors.add(
         const ValidationError(
@@ -116,16 +116,14 @@ class RelationshipValidator {
       );
     }
 
-    return ValidationResult(
-      errors: errors,
-      warnings: warnings,
-    );
+    return ValidationResult(errors: errors, warnings: warnings);
   }
 
   ValidationResult validatePartnerRelationship({
     required PartnerRelationship proposed,
     required List<Person> people,
     required List<PartnerRelationship> partnerRelationships,
+    String? excludeRelationshipId,
   }) {
     final errors = <ValidationError>[];
 
@@ -158,7 +156,8 @@ class RelationshipValidator {
       errors.add(
         const ValidationError(
           code: 'self_partner',
-          message: 'A person cannot have a partner relationship with themselves.',
+          message:
+              'A person cannot have a partner relationship with themselves.',
         ),
       );
     }
@@ -168,7 +167,8 @@ class RelationshipValidator {
       errors.add(
         const ValidationError(
           code: 'family_mismatch',
-          message: 'All people in a relationship must belong to the same family.',
+          message:
+              'All people in a relationship must belong to the same family.',
         ),
       );
     }
@@ -176,6 +176,7 @@ class RelationshipValidator {
     final duplicate = partnerRelationships.any(
       (relationship) =>
           !relationship.isDeleted &&
+          relationship.id != excludeRelationshipId &&
           _samePair(
             relationship.personAId,
             relationship.personBId,
@@ -206,12 +207,7 @@ class RelationshipValidator {
     return null;
   }
 
-  bool _samePair(
-    String firstA,
-    String firstB,
-    String secondA,
-    String secondB,
-  ) {
+  bool _samePair(String firstA, String firstB, String secondA, String secondB) {
     return (firstA == secondA && firstB == secondB) ||
         (firstA == secondB && firstB == secondA);
   }

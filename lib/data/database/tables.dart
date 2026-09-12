@@ -58,9 +58,6 @@ class People extends Table {
 
   TextColumn get notes => text().nullable()();
 
-  BoolColumn get isUnknownPerson =>
-      boolean().withDefault(const Constant(false))();
-
   DateTimeColumn get createdAt => dateTime()();
 
   DateTimeColumn get updatedAt => dateTime()();

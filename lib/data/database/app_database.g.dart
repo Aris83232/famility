@@ -592,21 +592,6 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PeopleData> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _isUnknownPersonMeta = const VerificationMeta(
-    'isUnknownPerson',
-  );
-  @override
-  late final GeneratedColumn<bool> isUnknownPerson = GeneratedColumn<bool>(
-    'is_unknown_person',
-    aliasedName,
-    false,
-    type: DriftSqlType.bool,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("is_unknown_person" IN (0, 1))',
-    ),
-    defaultValue: const Constant(false),
-  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -663,7 +648,6 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PeopleData> {
     deathPlace,
     biography,
     notes,
-    isUnknownPerson,
     createdAt,
     updatedAt,
     deletedAt,
@@ -832,15 +816,6 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PeopleData> {
         notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
       );
     }
-    if (data.containsKey('is_unknown_person')) {
-      context.handle(
-        _isUnknownPersonMeta,
-        isUnknownPerson.isAcceptableOrUnknown(
-          data['is_unknown_person']!,
-          _isUnknownPersonMeta,
-        ),
-      );
-    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -956,10 +931,6 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PeopleData> {
         DriftSqlType.string,
         data['${effectivePrefix}notes'],
       ),
-      isUnknownPerson: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}is_unknown_person'],
-      )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -1003,7 +974,6 @@ class PeopleData extends DataClass implements Insertable<PeopleData> {
   final String? deathPlace;
   final String? biography;
   final String? notes;
-  final bool isUnknownPerson;
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? deletedAt;
@@ -1029,7 +999,6 @@ class PeopleData extends DataClass implements Insertable<PeopleData> {
     this.deathPlace,
     this.biography,
     this.notes,
-    required this.isUnknownPerson,
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
@@ -1086,7 +1055,6 @@ class PeopleData extends DataClass implements Insertable<PeopleData> {
     if (!nullToAbsent || notes != null) {
       map['notes'] = Variable<String>(notes);
     }
-    map['is_unknown_person'] = Variable<bool>(isUnknownPerson);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     if (!nullToAbsent || deletedAt != null) {
@@ -1146,7 +1114,6 @@ class PeopleData extends DataClass implements Insertable<PeopleData> {
       notes: notes == null && nullToAbsent
           ? const Value.absent()
           : Value(notes),
-      isUnknownPerson: Value(isUnknownPerson),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       deletedAt: deletedAt == null && nullToAbsent
@@ -1182,7 +1149,6 @@ class PeopleData extends DataClass implements Insertable<PeopleData> {
       deathPlace: serializer.fromJson<String?>(json['deathPlace']),
       biography: serializer.fromJson<String?>(json['biography']),
       notes: serializer.fromJson<String?>(json['notes']),
-      isUnknownPerson: serializer.fromJson<bool>(json['isUnknownPerson']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
@@ -1213,7 +1179,6 @@ class PeopleData extends DataClass implements Insertable<PeopleData> {
       'deathPlace': serializer.toJson<String?>(deathPlace),
       'biography': serializer.toJson<String?>(biography),
       'notes': serializer.toJson<String?>(notes),
-      'isUnknownPerson': serializer.toJson<bool>(isUnknownPerson),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
@@ -1242,7 +1207,6 @@ class PeopleData extends DataClass implements Insertable<PeopleData> {
     Value<String?> deathPlace = const Value.absent(),
     Value<String?> biography = const Value.absent(),
     Value<String?> notes = const Value.absent(),
-    bool? isUnknownPerson,
     DateTime? createdAt,
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
@@ -1268,7 +1232,6 @@ class PeopleData extends DataClass implements Insertable<PeopleData> {
     deathPlace: deathPlace.present ? deathPlace.value : this.deathPlace,
     biography: biography.present ? biography.value : this.biography,
     notes: notes.present ? notes.value : this.notes,
-    isUnknownPerson: isUnknownPerson ?? this.isUnknownPerson,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
@@ -1316,9 +1279,6 @@ class PeopleData extends DataClass implements Insertable<PeopleData> {
           : this.deathPlace,
       biography: data.biography.present ? data.biography.value : this.biography,
       notes: data.notes.present ? data.notes.value : this.notes,
-      isUnknownPerson: data.isUnknownPerson.present
-          ? data.isUnknownPerson.value
-          : this.isUnknownPerson,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
@@ -1349,7 +1309,6 @@ class PeopleData extends DataClass implements Insertable<PeopleData> {
           ..write('deathPlace: $deathPlace, ')
           ..write('biography: $biography, ')
           ..write('notes: $notes, ')
-          ..write('isUnknownPerson: $isUnknownPerson, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt')
@@ -1380,7 +1339,6 @@ class PeopleData extends DataClass implements Insertable<PeopleData> {
     deathPlace,
     biography,
     notes,
-    isUnknownPerson,
     createdAt,
     updatedAt,
     deletedAt,
@@ -1410,7 +1368,6 @@ class PeopleData extends DataClass implements Insertable<PeopleData> {
           other.deathPlace == this.deathPlace &&
           other.biography == this.biography &&
           other.notes == this.notes &&
-          other.isUnknownPerson == this.isUnknownPerson &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.deletedAt == this.deletedAt);
@@ -1438,7 +1395,6 @@ class PeopleCompanion extends UpdateCompanion<PeopleData> {
   final Value<String?> deathPlace;
   final Value<String?> biography;
   final Value<String?> notes;
-  final Value<bool> isUnknownPerson;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<DateTime?> deletedAt;
@@ -1465,7 +1421,6 @@ class PeopleCompanion extends UpdateCompanion<PeopleData> {
     this.deathPlace = const Value.absent(),
     this.biography = const Value.absent(),
     this.notes = const Value.absent(),
-    this.isUnknownPerson = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
@@ -1493,7 +1448,6 @@ class PeopleCompanion extends UpdateCompanion<PeopleData> {
     this.deathPlace = const Value.absent(),
     this.biography = const Value.absent(),
     this.notes = const Value.absent(),
-    this.isUnknownPerson = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
     this.deletedAt = const Value.absent(),
@@ -1529,7 +1483,6 @@ class PeopleCompanion extends UpdateCompanion<PeopleData> {
     Expression<String>? deathPlace,
     Expression<String>? biography,
     Expression<String>? notes,
-    Expression<bool>? isUnknownPerson,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? deletedAt,
@@ -1557,7 +1510,6 @@ class PeopleCompanion extends UpdateCompanion<PeopleData> {
       if (deathPlace != null) 'death_place': deathPlace,
       if (biography != null) 'biography': biography,
       if (notes != null) 'notes': notes,
-      if (isUnknownPerson != null) 'is_unknown_person': isUnknownPerson,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
@@ -1587,7 +1539,6 @@ class PeopleCompanion extends UpdateCompanion<PeopleData> {
     Value<String?>? deathPlace,
     Value<String?>? biography,
     Value<String?>? notes,
-    Value<bool>? isUnknownPerson,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<DateTime?>? deletedAt,
@@ -1615,7 +1566,6 @@ class PeopleCompanion extends UpdateCompanion<PeopleData> {
       deathPlace: deathPlace ?? this.deathPlace,
       biography: biography ?? this.biography,
       notes: notes ?? this.notes,
-      isUnknownPerson: isUnknownPerson ?? this.isUnknownPerson,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
@@ -1689,9 +1639,6 @@ class PeopleCompanion extends UpdateCompanion<PeopleData> {
     if (notes.present) {
       map['notes'] = Variable<String>(notes.value);
     }
-    if (isUnknownPerson.present) {
-      map['is_unknown_person'] = Variable<bool>(isUnknownPerson.value);
-    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -1731,7 +1678,6 @@ class PeopleCompanion extends UpdateCompanion<PeopleData> {
           ..write('deathPlace: $deathPlace, ')
           ..write('biography: $biography, ')
           ..write('notes: $notes, ')
-          ..write('isUnknownPerson: $isUnknownPerson, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
@@ -3887,7 +3833,6 @@ typedef $$PeopleTableCreateCompanionBuilder = PeopleCompanion Function({
   Value<String?> deathPlace,
   Value<String?> biography,
   Value<String?> notes,
-  Value<bool> isUnknownPerson,
   required DateTime createdAt,
   required DateTime updatedAt,
   Value<DateTime?> deletedAt,
@@ -3915,7 +3860,6 @@ typedef $$PeopleTableUpdateCompanionBuilder = PeopleCompanion Function({
   Value<String?> deathPlace,
   Value<String?> biography,
   Value<String?> notes,
-  Value<bool> isUnknownPerson,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
   Value<DateTime?> deletedAt,
@@ -4033,11 +3977,6 @@ class $$PeopleTableFilterComposer
 
   ColumnFilters<String> get notes => $composableBuilder(
     column: $table.notes,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<bool> get isUnknownPerson => $composableBuilder(
-    column: $table.isUnknownPerson,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4171,11 +4110,6 @@ class $$PeopleTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<bool> get isUnknownPerson => $composableBuilder(
-    column: $table.isUnknownPerson,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -4284,11 +4218,6 @@ class $$PeopleTableAnnotationComposer
   GeneratedColumn<String> get notes =>
       $composableBuilder(column: $table.notes, builder: (column) => column);
 
-  GeneratedColumn<bool> get isUnknownPerson => $composableBuilder(
-    column: $table.isUnknownPerson,
-    builder: (column) => column,
-  );
-
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
@@ -4348,7 +4277,6 @@ class $$PeopleTableTableManager
                 Value<String?> deathPlace = const Value.absent(),
                 Value<String?> biography = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
-                Value<bool> isUnknownPerson = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
@@ -4375,7 +4303,6 @@ class $$PeopleTableTableManager
                 deathPlace: deathPlace,
                 biography: biography,
                 notes: notes,
-                isUnknownPerson: isUnknownPerson,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
@@ -4404,7 +4331,6 @@ class $$PeopleTableTableManager
                 Value<String?> deathPlace = const Value.absent(),
                 Value<String?> biography = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
-                Value<bool> isUnknownPerson = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime updatedAt,
                 Value<DateTime?> deletedAt = const Value.absent(),
@@ -4431,7 +4357,6 @@ class $$PeopleTableTableManager
                 deathPlace: deathPlace,
                 biography: biography,
                 notes: notes,
-                isUnknownPerson: isUnknownPerson,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,

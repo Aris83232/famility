@@ -74,7 +74,6 @@ extension PersonDomainMapper on domain.Person {
       deathPlace: Value(deathPlace),
       biography: Value(biography),
       notes: Value(notes),
-      isUnknownPerson: Value(isUnknownPerson),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       deletedAt: Value(deletedAt),
