@@ -16,6 +16,7 @@ class FamilityApp extends StatelessWidget {
       themeMode: ThemeMode.system,
       initialRoute: AppRouter.home,
       routes: AppRouter.routes,
+      onGenerateRoute: AppRouter.onGenerateRoute,
     );
   }
 }
