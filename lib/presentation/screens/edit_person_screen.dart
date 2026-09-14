@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../application/providers/service_providers.dart';
 import '../../domain/entities/person.dart';
 import '../../domain/enums/gender.dart';
+import '../../domain/value_objects/family_date.dart';
+import '../widgets/family_date_editor.dart';
 
 class EditPersonScreen extends ConsumerStatefulWidget {
   final String personId;
@@ -14,7 +16,8 @@ class EditPersonScreen extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<EditPersonScreen> createState() => _EditPersonScreenState();
+  ConsumerState<EditPersonScreen> createState() =>
+      _EditPersonScreenState();
 }
 
 class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
@@ -23,10 +26,18 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
   final _firstNameController = TextEditingController();
   final _middleNameController = TextEditingController();
   final _lastNameController = TextEditingController();
+  final _birthPlaceController = TextEditingController();
+  final _deathPlaceController = TextEditingController();
+  final _biographyController = TextEditingController();
+  final _notesController = TextEditingController();
 
   Gender _gender = Gender.unknown;
 
+  FamilyDate? _birthDate;
+  FamilyDate? _deathDate;
+
   Person? _person;
+
   bool _isLoading = true;
   bool _isSaving = false;
 
@@ -41,6 +52,10 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
     _firstNameController.dispose();
     _middleNameController.dispose();
     _lastNameController.dispose();
+    _birthPlaceController.dispose();
+    _deathPlaceController.dispose();
+    _biographyController.dispose();
+    _notesController.dispose();
     super.dispose();
   }
 
@@ -64,7 +79,14 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
       _firstNameController.text = person.firstName ?? '';
       _middleNameController.text = person.middleName ?? '';
       _lastNameController.text = person.lastName ?? '';
+      _birthPlaceController.text = person.birthPlace ?? '';
+      _deathPlaceController.text = person.deathPlace ?? '';
+      _biographyController.text = person.biography ?? '';
+      _notesController.text = person.notes ?? '';
+
       _gender = person.gender;
+      _birthDate = person.birthDate;
+      _deathDate = person.deathDate;
 
       setState(() {
         _isLoading = false;
@@ -87,11 +109,7 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
   String? _nullableText(TextEditingController controller) {
     final value = controller.text.trim();
 
-    if (value.isEmpty) {
-      return null;
-    }
-
-    return value;
+    return value.isEmpty ? null : value;
   }
 
   String? _buildDisplayName() {
@@ -133,15 +151,12 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
       lastName: _nullableText(_lastNameController),
       displayName: _buildDisplayName(),
       gender: _gender,
-
-      // Preserve fields that are not editable on this screen yet.
-      birthDate: person.birthDate,
-      deathDate: person.deathDate,
-      birthPlace: person.birthPlace,
-      deathPlace: person.deathPlace,
-      biography: person.biography,
-      notes: person.notes,
-
+      birthDate: _birthDate,
+      deathDate: _deathDate,
+      birthPlace: _nullableText(_birthPlaceController),
+      deathPlace: _nullableText(_deathPlaceController),
+      biography: _nullableText(_biographyController),
+      notes: _nullableText(_notesController),
       createdAt: person.createdAt,
       updatedAt: now,
       deletedAt: person.deletedAt,
@@ -152,9 +167,7 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
           .read(updatePersonProvider)
           .execute(updatedPerson);
 
-      if (!mounted) {
-        return;
-      }
+      if (!mounted) return;
 
       if (!result.isValid) {
         final message = result.errors
@@ -172,9 +185,7 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
 
       Navigator.of(context).pop(true);
     } catch (error) {
-      if (!mounted) {
-        return;
-      }
+      if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -292,14 +303,104 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
               onChanged: _isSaving
                   ? null
                   : (value) {
-                      if (value == null) {
-                        return;
-                      }
+                      if (value == null) return;
 
                       setState(() {
                         _gender = value;
                       });
                     },
+            ),
+
+            const SizedBox(height: 32),
+
+            Text(
+              'Birth',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 12),
+
+            FamilyDateEditor(
+              label: 'Birth Date',
+              initialValue: _birthDate,
+              onChanged: (value) {
+                setState(() {
+                  _birthDate = value;
+                });
+              },
+            ),
+
+            const SizedBox(height: 16),
+
+            TextFormField(
+              controller: _birthPlaceController,
+              textCapitalization: TextCapitalization.words,
+              decoration: const InputDecoration(
+                labelText: 'Birth Place',
+                border: OutlineInputBorder(),
+              ),
+            ),
+
+            const SizedBox(height: 32),
+
+            Text(
+              'Death',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 12),
+
+            FamilyDateEditor(
+              label: 'Death Date',
+              initialValue: _deathDate,
+              onChanged: (value) {
+                setState(() {
+                  _deathDate = value;
+                });
+              },
+            ),
+
+            const SizedBox(height: 16),
+
+            TextFormField(
+              controller: _deathPlaceController,
+              textCapitalization: TextCapitalization.words,
+              decoration: const InputDecoration(
+                labelText: 'Death Place',
+                border: OutlineInputBorder(),
+              ),
+            ),
+
+            const SizedBox(height: 32),
+
+            Text(
+              'Additional Information',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 16),
+
+            TextFormField(
+              controller: _biographyController,
+              textCapitalization: TextCapitalization.sentences,
+              maxLines: 5,
+              decoration: const InputDecoration(
+                labelText: 'Biography',
+                hintText: 'Write something about this person...',
+                border: OutlineInputBorder(),
+                alignLabelWithHint: true,
+              ),
+            ),
+
+            const SizedBox(height: 16),
+
+            TextFormField(
+              controller: _notesController,
+              textCapitalization: TextCapitalization.sentences,
+              maxLines: 5,
+              decoration: const InputDecoration(
+                labelText: 'Notes',
+                hintText: 'Private notes about this person...',
+                border: OutlineInputBorder(),
+                alignLabelWithHint: true,
+              ),
             ),
 
             const SizedBox(height: 32),
@@ -322,6 +423,8 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
                 ),
               ),
             ),
+
+            const SizedBox(height: 24),
           ],
         ),
       ),

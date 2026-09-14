@@ -12,13 +12,23 @@ import '../commands/update_person.dart';
 import '../commands/delete_person.dart';
 import '../commands/restore_person.dart';
 
+import '../commands/create_parent_relationship.dart';
+import '../commands/update_parent_relationship.dart';
+import '../commands/delete_parent_relationship.dart';
+import '../commands/restore_parent_relationship.dart';
+
 import '../queries/get_family.dart';
 import '../queries/get_families.dart';
+
 import '../queries/get_person.dart';
 import '../queries/get_people.dart';
 
+import '../queries/get_parent_relationship.dart';
+import '../queries/get_parent_relationships.dart';
+
 import '../services/family_service.dart';
 import '../services/person_service.dart';
+import '../services/parent_relationship_service.dart';
 
 import 'repository_providers.dart';
 
@@ -34,61 +44,129 @@ final personServiceProvider = Provider<PersonService>((ref) {
 });
 
 final familyServiceProvider = Provider<FamilyService>((ref) {
-  return FamilyService(ref.watch(familyRepositoryProvider));
+  return FamilyService(
+    ref.watch(familyRepositoryProvider),
+  );
 });
 
-/// PERSON COMMANDS
+final parentRelationshipServiceProvider =
+    Provider<ParentRelationshipService>((ref) {
+  return ParentRelationshipService(
+    ref.watch(parentRelationshipRepositoryProvider),
+    ref.watch(personRepositoryProvider),
+  );
+});
 
 final createPersonProvider = Provider<CreatePerson>((ref) {
-  return CreatePerson(ref.watch(personServiceProvider));
+  return CreatePerson(
+    ref.watch(personServiceProvider),
+  );
 });
 
 final updatePersonProvider = Provider<UpdatePerson>((ref) {
-  return UpdatePerson(ref.watch(personServiceProvider));
+  return UpdatePerson(
+    ref.watch(personServiceProvider),
+  );
 });
 
 final deletePersonProvider = Provider<DeletePerson>((ref) {
-  return DeletePerson(ref.watch(personServiceProvider));
+  return DeletePerson(
+    ref.watch(personServiceProvider),
+  );
 });
 
 final restorePersonProvider = Provider<RestorePerson>((ref) {
-  return RestorePerson(ref.watch(personServiceProvider));
+  return RestorePerson(
+    ref.watch(personServiceProvider),
+  );
 });
 
-/// PERSON QUERIES
-
 final getPersonProvider = Provider<GetPerson>((ref) {
-  return GetPerson(ref.watch(personServiceProvider));
+  return GetPerson(
+    ref.watch(personServiceProvider),
+  );
 });
 
 final getPeopleProvider = Provider<GetPeople>((ref) {
-  return GetPeople(ref.watch(personServiceProvider));
+  return GetPeople(
+    ref.watch(personServiceProvider),
+  );
 });
 
-/// FAMILY COMMANDS
-
 final createFamilyProvider = Provider<CreateFamily>((ref) {
-  return CreateFamily(ref.watch(familyServiceProvider));
+  return CreateFamily(
+    ref.watch(familyServiceProvider),
+  );
 });
 
 final updateFamilyProvider = Provider<UpdateFamily>((ref) {
-  return UpdateFamily(ref.watch(familyServiceProvider));
+  return UpdateFamily(
+    ref.watch(familyServiceProvider),
+  );
 });
 
 final deleteFamilyProvider = Provider<DeleteFamily>((ref) {
-  return DeleteFamily(ref.watch(familyServiceProvider));
+  return DeleteFamily(
+    ref.watch(familyServiceProvider),
+  );
 });
 
 final restoreFamilyProvider = Provider<RestoreFamily>((ref) {
-  return RestoreFamily(ref.watch(familyServiceProvider));
+  return RestoreFamily(
+    ref.watch(familyServiceProvider),
+  );
 });
 
-/// FAMILY QUERIES
-
 final getFamilyProvider = Provider<GetFamily>((ref) {
-  return GetFamily(ref.watch(familyServiceProvider));
+  return GetFamily(
+    ref.watch(familyServiceProvider),
+  );
 });
 
 final getFamiliesProvider = Provider<GetFamilies>((ref) {
-  return GetFamilies(ref.watch(familyServiceProvider));
+  return GetFamilies(
+    ref.watch(familyServiceProvider),
+  );
+});
+
+final createParentRelationshipProvider =
+    Provider<CreateParentRelationship>((ref) {
+  return CreateParentRelationship(
+    ref.watch(parentRelationshipServiceProvider),
+  );
+});
+
+final updateParentRelationshipProvider =
+    Provider<UpdateParentRelationship>((ref) {
+  return UpdateParentRelationship(
+    ref.watch(parentRelationshipServiceProvider),
+  );
+});
+
+final deleteParentRelationshipProvider =
+    Provider<DeleteParentRelationship>((ref) {
+  return DeleteParentRelationship(
+    ref.watch(parentRelationshipServiceProvider),
+  );
+});
+
+final restoreParentRelationshipProvider =
+    Provider<RestoreParentRelationship>((ref) {
+  return RestoreParentRelationship(
+    ref.watch(parentRelationshipServiceProvider),
+  );
+});
+
+final getParentRelationshipProvider =
+    Provider<GetParentRelationship>((ref) {
+  return GetParentRelationship(
+    ref.watch(parentRelationshipServiceProvider),
+  );
+});
+
+final getParentRelationshipsProvider =
+    Provider<GetParentRelationships>((ref) {
+  return GetParentRelationships(
+    ref.watch(parentRelationshipServiceProvider),
+  );
 });
