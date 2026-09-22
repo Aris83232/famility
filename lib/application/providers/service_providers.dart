@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/services/person_validator.dart';
+import '../../domain/services/relationship_validator.dart';
 
 import '../commands/create_family.dart';
 import '../commands/update_family.dart';
@@ -17,6 +18,11 @@ import '../commands/update_parent_relationship.dart';
 import '../commands/delete_parent_relationship.dart';
 import '../commands/restore_parent_relationship.dart';
 
+import '../commands/create_partner_relationship.dart';
+import '../commands/update_partner_relationship.dart';
+import '../commands/delete_partner_relationship.dart';
+import '../commands/restore_partner_relationship.dart';
+
 import '../queries/get_family.dart';
 import '../queries/get_families.dart';
 
@@ -26,9 +32,13 @@ import '../queries/get_people.dart';
 import '../queries/get_parent_relationship.dart';
 import '../queries/get_parent_relationships.dart';
 
+import '../queries/get_partner_relationship.dart';
+import '../queries/get_partner_relationships.dart';
+
 import '../services/family_service.dart';
 import '../services/person_service.dart';
 import '../services/parent_relationship_service.dart';
+import '../services/partner_relationship_service.dart';
 
 import 'repository_providers.dart';
 
@@ -54,6 +64,15 @@ final parentRelationshipServiceProvider =
   return ParentRelationshipService(
     ref.watch(parentRelationshipRepositoryProvider),
     ref.watch(personRepositoryProvider),
+  );
+});
+
+final partnerRelationshipServiceProvider =
+    Provider<PartnerRelationshipService>((ref) {
+  return PartnerRelationshipService(
+    ref.watch(partnerRelationshipRepositoryProvider),
+    ref.watch(personRepositoryProvider),
+    validator: const RelationshipValidator(),
   );
 });
 
@@ -168,5 +187,47 @@ final getParentRelationshipsProvider =
     Provider<GetParentRelationships>((ref) {
   return GetParentRelationships(
     ref.watch(parentRelationshipServiceProvider),
+  );
+});
+
+final createPartnerRelationshipProvider =
+    Provider<CreatePartnerRelationship>((ref) {
+  return CreatePartnerRelationship(
+    ref.watch(partnerRelationshipServiceProvider),
+  );
+});
+
+final updatePartnerRelationshipProvider =
+    Provider<UpdatePartnerRelationship>((ref) {
+  return UpdatePartnerRelationship(
+    ref.watch(partnerRelationshipServiceProvider),
+  );
+});
+
+final deletePartnerRelationshipProvider =
+    Provider<DeletePartnerRelationship>((ref) {
+  return DeletePartnerRelationship(
+    ref.watch(partnerRelationshipServiceProvider),
+  );
+});
+
+final restorePartnerRelationshipProvider =
+    Provider<RestorePartnerRelationship>((ref) {
+  return RestorePartnerRelationship(
+    ref.watch(partnerRelationshipServiceProvider),
+  );
+});
+
+final getPartnerRelationshipProvider =
+    Provider<GetPartnerRelationship>((ref) {
+  return GetPartnerRelationship(
+    ref.watch(partnerRelationshipServiceProvider),
+  );
+});
+
+final getPartnerRelationshipsProvider =
+    Provider<GetPartnerRelationships>((ref) {
+  return GetPartnerRelationships(
+    ref.watch(partnerRelationshipServiceProvider),
   );
 });

@@ -7,6 +7,9 @@ import '../../domain/entities/person.dart';
 import '../../domain/enums/date_precision.dart';
 import '../../domain/enums/date_qualifier.dart';
 import '../../domain/enums/gender.dart';
+import '../widgets/child_relationship_section.dart';
+import '../widgets/parent_relationship_section.dart';
+import '../widgets/partner_relationship_section.dart';
 
 class PersonProfileScreen extends ConsumerStatefulWidget {
   final String personId;
@@ -24,6 +27,8 @@ class PersonProfileScreen extends ConsumerStatefulWidget {
 class _PersonProfileScreenState
     extends ConsumerState<PersonProfileScreen> {
   late Future<Person?> _personFuture;
+
+  Person? _currentPerson;
 
   @override
   void initState() {
@@ -43,7 +48,9 @@ class _PersonProfileScreenState
       arguments: widget.personId,
     );
 
-    if (!mounted) return;
+    if (!mounted) {
+      return;
+    }
 
     if (result == true) {
       setState(() {
@@ -81,12 +88,16 @@ class _PersonProfileScreenState
       },
     );
 
-    if (confirmed != true) return;
+    if (confirmed != true) {
+      return;
+    }
 
     try {
       await ref.read(deletePersonProvider).execute(person.id);
 
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -96,7 +107,9 @@ class _PersonProfileScreenState
 
       Navigator.of(context).pop(true);
     } catch (error) {
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -219,7 +232,9 @@ class _PersonProfileScreenState
             onSelected: (value) {
               final person = _currentPerson;
 
-              if (person == null) return;
+              if (person == null) {
+                return;
+              }
 
               if (value == 'delete') {
                 _deletePerson(person);
@@ -296,9 +311,10 @@ class _PersonProfileScreenState
                     ),
                     _InfoRow(
                       label: 'Place',
-                      value: person.birthPlace?.trim().isNotEmpty == true
-                          ? person.birthPlace!.trim()
-                          : 'Not recorded',
+                      value:
+                          person.birthPlace?.trim().isNotEmpty == true
+                              ? person.birthPlace!.trim()
+                              : 'Not recorded',
                     ),
                   ],
                 ),
@@ -313,9 +329,10 @@ class _PersonProfileScreenState
                     ),
                     _InfoRow(
                       label: 'Place',
-                      value: person.deathPlace?.trim().isNotEmpty == true
-                          ? person.deathPlace!.trim()
-                          : 'Not recorded',
+                      value:
+                          person.deathPlace?.trim().isNotEmpty == true
+                              ? person.deathPlace!.trim()
+                              : 'Not recorded',
                     ),
                   ],
                 ),
@@ -349,11 +366,32 @@ class _PersonProfileScreenState
                 _SectionCard(
                   title: 'Relationships',
                   icon: Icons.account_tree_outlined,
-                  children: const [
-                    Text('No relationships connected yet.'),
-                    SizedBox(height: 4),
+                  children: [
                     Text(
-                      'Relationships will appear here once parents, children, or partners are connected.',
+                      'Parents',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 8),
+                    ParentRelationshipSection(
+                      child: person,
+                    ),
+                    const SizedBox(height: 24),
+                    Text(
+                      'Children',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 8),
+                    ChildRelationshipSection(
+                      parent: person,
+                    ),
+                    const SizedBox(height: 24),
+                    Text(
+                      'Partners',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 8),
+                    PartnerRelationshipSection(
+                      person: person,
                     ),
                   ],
                 ),
@@ -377,8 +415,6 @@ class _PersonProfileScreenState
       ),
     );
   }
-
-  Person? _currentPerson;
 }
 
 class _ProfileHeader extends StatelessWidget {
