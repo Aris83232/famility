@@ -20,10 +20,7 @@ void main() {
       expect(step.isParentStep, isTrue);
       expect(step.isChildStep, isFalse);
       expect(step.isPartnerStep, isFalse);
-      expect(
-        step.parentRelationshipType,
-        ParentRelationshipType.biological,
-      );
+      expect(step.parentRelationshipType, ParentRelationshipType.biological);
     });
 
     test('creates a child step', () {
@@ -116,10 +113,7 @@ void main() {
         ],
       );
 
-      expect(
-        path.personIds,
-        ['p1', 'p2', 'p3', 'p4'],
-      );
+      expect(path.personIds, ['p1', 'p2', 'p3', 'p4']);
     });
 
     test('detects people contained in path', () {
@@ -164,20 +158,11 @@ void main() {
         ],
       );
 
-      expect(
-        path.containsStepType(RelationshipPathStepType.partner),
-        isTrue,
-      );
+      expect(path.containsStepType(RelationshipPathStepType.partner), isTrue);
 
-      expect(
-        path.containsStepType(RelationshipPathStepType.child),
-        isTrue,
-      );
+      expect(path.containsStepType(RelationshipPathStepType.child), isTrue);
 
-      expect(
-        path.containsStepType(RelationshipPathStepType.parent),
-        isFalse,
-      );
+      expect(path.containsStepType(RelationshipPathStepType.parent), isFalse);
     });
 
     test('supports direct paths', () {

@@ -121,9 +121,7 @@ class _PersonSelectorState extends State<PersonSelector> {
                       Expanded(
                         child: people.isEmpty
                             ? const Center(
-                                child: Text(
-                                  'No matching people found.',
-                                ),
+                                child: Text('No matching people found.'),
                               )
                             : ListView.separated(
                                 itemCount: people.length,

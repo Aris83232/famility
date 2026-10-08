@@ -58,15 +58,9 @@ void main() {
         personBId: 'person-b',
       );
 
-      expect(
-        result.type,
-        RelationshipResultType.direct,
-      );
+      expect(result.type, RelationshipResultType.direct);
 
-      expect(
-        result.relationshipName,
-        'Spouse or partner',
-      );
+      expect(result.relationshipName, 'Spouse or partner');
     });
 
     test('finds sibling relationship', () {
@@ -78,10 +72,7 @@ void main() {
         personBId: 'child-b',
       );
 
-      expect(
-        result.type,
-        RelationshipResultType.conventional,
-      );
+      expect(result.type, RelationshipResultType.conventional);
 
       expect(result.relationshipName, 'Sibling');
       expect(result.hasPath, isTrue);
@@ -96,10 +87,7 @@ void main() {
         personBId: 'child-b',
       );
 
-      expect(
-        result.type,
-        RelationshipResultType.conventional,
-      );
+      expect(result.type, RelationshipResultType.conventional);
 
       expect(result.relationshipName, 'Half-sibling');
     });
@@ -113,10 +101,7 @@ void main() {
         personBId: 'person-2',
       );
 
-      expect(
-        result.type,
-        RelationshipResultType.conventional,
-      );
+      expect(result.type, RelationshipResultType.conventional);
 
       expect(result.relationshipName, 'Grandparent');
     });
@@ -130,10 +115,7 @@ void main() {
         personBId: 'cousin-b',
       );
 
-      expect(
-        result.type,
-        RelationshipResultType.conventional,
-      );
+      expect(result.type, RelationshipResultType.conventional);
 
       expect(result.relationshipName, '1st cousin');
     });
@@ -147,10 +129,7 @@ void main() {
         personBId: 'niece',
       );
 
-      expect(
-        result.type,
-        RelationshipResultType.conventional,
-      );
+      expect(result.type, RelationshipResultType.conventional);
 
       expect(result.relationshipName, 'Aunt or uncle');
     });
@@ -164,10 +143,7 @@ void main() {
         personBId: 'child',
       );
 
-      expect(
-        result.type,
-        RelationshipResultType.direct,
-      );
+      expect(result.type, RelationshipResultType.direct);
 
       expect(result.relationshipName, 'Self');
       expect(result.primaryPath!.isEmpty, isTrue);
@@ -183,10 +159,7 @@ void main() {
         personBId: 'person-b',
       );
 
-      expect(
-        result.type,
-        RelationshipResultType.unrelated,
-      );
+      expect(result.type, RelationshipResultType.unrelated);
 
       expect(result.relationshipName, isNull);
       expect(result.hasPath, isFalse);
@@ -202,10 +175,7 @@ void main() {
         personBId: 'does-not-exist',
       );
 
-      expect(
-        result.type,
-        RelationshipResultType.unrelated,
-      );
+      expect(result.type, RelationshipResultType.unrelated);
 
       expect(result.hasPath, isFalse);
     });
@@ -220,15 +190,9 @@ void main() {
       );
 
       expect(result.primaryPath, isNotNull);
-      expect(
-        result.primaryPath!.startPersonId,
-        'child',
-      );
+      expect(result.primaryPath!.startPersonId, 'child');
 
-      expect(
-        result.primaryPath!.endPersonId,
-        'parent',
-      );
+      expect(result.primaryPath!.endPersonId, 'parent');
 
       expect(result.primaryPath!.length, 1);
     });
@@ -253,10 +217,7 @@ FamilyGraph buildParentGraph() {
 
   return FamilyGraph(
     familyId: 'family',
-    people: [
-      person('parent', now),
-      person('child', now),
-    ],
+    people: [person('parent', now), person('child', now)],
     parentRelationships: [
       parentRelationship(
         id: 'parent-child',
@@ -274,10 +235,7 @@ FamilyGraph buildSpouseGraph() {
 
   return FamilyGraph(
     familyId: 'family',
-    people: [
-      person('person-a', now),
-      person('person-b', now),
-    ],
+    people: [person('person-a', now), person('person-b', now)],
     parentRelationships: const [],
     partnerRelationships: [
       PartnerRelationship(
@@ -382,10 +340,7 @@ FamilyGraph buildGenerationGraph(int generations) {
 
   final people = List.generate(
     generations + 1,
-    (index) => person(
-      'person-$index',
-      now,
-    ),
+    (index) => person('person-$index', now),
   );
 
   final relationships = List.generate(
@@ -529,19 +484,13 @@ FamilyGraph buildUnrelatedGraph() {
 
   return FamilyGraph(
     familyId: 'family',
-    people: [
-      person('person-a', now),
-      person('person-b', now),
-    ],
+    people: [person('person-a', now), person('person-b', now)],
     parentRelationships: const [],
     partnerRelationships: const [],
   );
 }
 
-Person person(
-  String id,
-  DateTime now,
-) {
+Person person(String id, DateTime now) {
   return Person(
     id: id,
     familyId: 'family',

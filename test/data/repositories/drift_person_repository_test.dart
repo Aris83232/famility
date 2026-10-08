@@ -81,16 +81,12 @@ void main() {
     await repository.save(person2);
     await repository.save(person3);
 
-    final familyPeople =
-        await repository.getByFamilyId('family-1');
+    final familyPeople = await repository.getByFamilyId('family-1');
 
     expect(familyPeople.length, 2);
     expect(
       familyPeople.map((person) => person.id),
-      containsAll(<String>[
-        'person-2',
-        'person-3',
-      ]),
+      containsAll(<String>['person-2', 'person-3']),
     );
   });
 
@@ -110,26 +106,14 @@ void main() {
     await repository.save(person);
     await repository.softDelete('person-5');
 
-    expect(
-      await repository.getById('person-5'),
-      isNull,
-    );
+    expect(await repository.getById('person-5'), isNull);
 
-    final activePeople =
-        await repository.getByFamilyId('family-3');
+    final activePeople = await repository.getByFamilyId('family-3');
+
+    expect(activePeople.any((item) => item.id == 'person-5'), isFalse);
 
     expect(
-      activePeople.any(
-        (item) => item.id == 'person-5',
-      ),
-      isFalse,
-    );
-
-    expect(
-      await repository.getById(
-        'person-5',
-        includeDeleted: true,
-      ),
+      await repository.getById('person-5', includeDeleted: true),
       isNotNull,
     );
 
@@ -138,12 +122,7 @@ void main() {
       includeDeleted: true,
     );
 
-    expect(
-      allPeople.any(
-        (item) => item.id == 'person-5',
-      ),
-      isTrue,
-    );
+    expect(allPeople.any((item) => item.id == 'person-5'), isTrue);
   });
 
   test('restores a soft-deleted person', () async {
@@ -162,10 +141,7 @@ void main() {
     await repository.save(person);
     await repository.softDelete('person-6');
 
-    expect(
-      await repository.getById('person-6'),
-      isNull,
-    );
+    expect(await repository.getById('person-6'), isNull);
 
     await repository.restore('person-6');
 
@@ -192,9 +168,7 @@ void main() {
 
     final updated = original.copyWith(
       firstName: 'Updated',
-      updatedAt: now.add(
-        const Duration(minutes: 5),
-      ),
+      updatedAt: now.add(const Duration(minutes: 5)),
     );
 
     await repository.save(updated);

@@ -1,6 +1,1 @@
-enum ParentRelationshipType {
-  biological,
-  adoptive,
-  step,
-  unknown,
-}
+enum ParentRelationshipType { biological, adoptive, step, unknown }

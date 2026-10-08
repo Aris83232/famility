@@ -5,7 +5,6 @@ import 'package:drift/native.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
-import 'app_database.steps.dart';
 import 'tables.dart';
 
 part 'app_database.g.dart';
@@ -17,6 +16,7 @@ part 'app_database.g.dart';
     ParentRelationships,
     PartnerRelationships,
     RelationshipEvents,
+    PersonNicknames,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -25,7 +25,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration {
@@ -33,11 +33,15 @@ class AppDatabase extends _$AppDatabase {
       onCreate: (Migrator m) async {
         await m.createAll();
       },
-      onUpgrade: stepByStep(
-        from1To2: (Migrator m, Schema2 schema) async {
+      onUpgrade: (Migrator m, int from, int to) async {
+        if (from < 2) {
           await m.alterTable(TableMigration(people));
-        },
-      ),
+        }
+
+        if (from < 3) {
+          await m.createTable(personNicknames);
+        }
+      },
     );
   }
 

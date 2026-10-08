@@ -13,8 +13,8 @@ class RelationshipEngine {
   RelationshipEngine({
     RelationshipPathFinder? pathFinder,
     RelationshipClassifier? classifier,
-  })  : pathFinder = pathFinder ?? RelationshipPathFinder(),
-        classifier = classifier ?? RelationshipClassifier();
+  }) : pathFinder = pathFinder ?? RelationshipPathFinder(),
+       classifier = classifier ?? RelationshipClassifier();
 
   RelationshipResult findRelationship({
     required FamilyGraph graph,
@@ -23,8 +23,7 @@ class RelationshipEngine {
     int maxPaths = 10,
     int maxDepth = 50,
   }) {
-    if (!graph.containsPerson(personAId) ||
-        !graph.containsPerson(personBId)) {
+    if (!graph.containsPerson(personAId) || !graph.containsPerson(personBId)) {
       return RelationshipResult(
         personAId: personAId,
         personBId: personBId,
@@ -39,10 +38,7 @@ class RelationshipEngine {
         steps: const [],
       );
 
-      final classification = classifier.classify(
-        graph: graph,
-        path: path,
-      );
+      final classification = classifier.classify(graph: graph, path: path);
 
       return RelationshipResult(
         personAId: personAId,
@@ -73,10 +69,7 @@ class RelationshipEngine {
         .map(
           (path) => _ClassifiedPath(
             path: path,
-            classification: classifier.classify(
-              graph: graph,
-              path: path,
-            ),
+            classification: classifier.classify(graph: graph, path: path),
           ),
         )
         .toList();
@@ -111,56 +104,39 @@ class RelationshipEngine {
       return RelationshipResultType.complex;
     }
 
-    if (classification.category ==
-            RelationshipCategory.self) {
+    if (classification.category == RelationshipCategory.self) {
       return RelationshipResultType.direct;
     }
 
-    if (classification.category ==
-            RelationshipCategory.parent ||
-        classification.category ==
-            RelationshipCategory.child ||
-        classification.category ==
-            RelationshipCategory.spouseOrPartner ||
-        classification.category ==
-            RelationshipCategory.adoptive ||
-        classification.category ==
-            RelationshipCategory.step) {
+    if (classification.category == RelationshipCategory.parent ||
+        classification.category == RelationshipCategory.child ||
+        classification.category == RelationshipCategory.spouseOrPartner ||
+        classification.category == RelationshipCategory.adoptive ||
+        classification.category == RelationshipCategory.step) {
       return RelationshipResultType.direct;
     }
 
     return RelationshipResultType.conventional;
   }
 
-  int _compareClassifiedPaths(
-    _ClassifiedPath a,
-    _ClassifiedPath b,
-  ) {
-    final categoryComparison =
-        _categoryPriority(a.classification.category)
-            .compareTo(
-      _categoryPriority(b.classification.category),
-    );
+  int _compareClassifiedPaths(_ClassifiedPath a, _ClassifiedPath b) {
+    final categoryComparison = _categoryPriority(a.classification.category)
+        .compareTo(_categoryPriority(b.classification.category));
 
     if (categoryComparison != 0) {
       return categoryComparison;
     }
 
-    final lengthComparison =
-        a.path.length.compareTo(b.path.length);
+    final lengthComparison = a.path.length.compareTo(b.path.length);
 
     if (lengthComparison != 0) {
       return lengthComparison;
     }
 
-    return a.classification.name.compareTo(
-      b.classification.name,
-    );
+    return a.classification.name.compareTo(b.classification.name);
   }
 
-  int _categoryPriority(
-    RelationshipCategory category,
-  ) {
+  int _categoryPriority(RelationshipCategory category) {
     switch (category) {
       case RelationshipCategory.self:
         return 0;
@@ -206,8 +182,5 @@ class _ClassifiedPath {
   final RelationshipPath path;
   final RelationshipClassification classification;
 
-  const _ClassifiedPath({
-    required this.path,
-    required this.classification,
-  });
+  const _ClassifiedPath({required this.path, required this.classification});
 }

@@ -15,8 +15,9 @@ class KinshipAncestor {
   int get totalDistance => distanceFromA + distanceFromB;
 
   int get cousinDegree {
-    final minimumDistance =
-        distanceFromA < distanceFromB ? distanceFromA : distanceFromB;
+    final minimumDistance = distanceFromA < distanceFromB
+        ? distanceFromA
+        : distanceFromB;
 
     return minimumDistance - 1;
   }
@@ -45,24 +46,15 @@ class CousinAnalyzer {
       return const [];
     }
 
-    if (!graph.containsPerson(personAId) ||
-        !graph.containsPerson(personBId)) {
+    if (!graph.containsPerson(personAId) || !graph.containsPerson(personBId)) {
       return const [];
     }
 
-    final ancestorsA = _findBiologicalAncestors(
-      graph,
-      personAId,
-    );
+    final ancestorsA = _findBiologicalAncestors(graph, personAId);
 
-    final ancestorsB = _findBiologicalAncestors(
-      graph,
-      personBId,
-    );
+    final ancestorsB = _findBiologicalAncestors(graph, personBId);
 
-    final commonIds = ancestorsA.keys
-        .where(ancestorsB.containsKey)
-        .toList();
+    final commonIds = ancestorsA.keys.where(ancestorsB.containsKey).toList();
 
     final result = commonIds
         .map(
@@ -105,17 +97,11 @@ class CousinAnalyzer {
     final queue = <_AncestorState>[];
 
     for (final relationship in graph.parentsOf(personId)) {
-      if (relationship.type !=
-          ParentRelationshipType.biological) {
+      if (relationship.type != ParentRelationshipType.biological) {
         continue;
       }
 
-      queue.add(
-        _AncestorState(
-          personId: relationship.parentId,
-          distance: 1,
-        ),
-      );
+      queue.add(_AncestorState(personId: relationship.parentId, distance: 1));
     }
 
     var index = 0;
@@ -125,17 +111,14 @@ class CousinAnalyzer {
 
       final existingDistance = distances[current.personId];
 
-      if (existingDistance != null &&
-          existingDistance <= current.distance) {
+      if (existingDistance != null && existingDistance <= current.distance) {
         continue;
       }
 
       distances[current.personId] = current.distance;
 
-      for (final relationship
-          in graph.parentsOf(current.personId)) {
-        if (relationship.type !=
-            ParentRelationshipType.biological) {
+      for (final relationship in graph.parentsOf(current.personId)) {
+        if (relationship.type != ParentRelationshipType.biological) {
           continue;
         }
 
@@ -151,26 +134,20 @@ class CousinAnalyzer {
     return distances;
   }
 
-  int _compareAncestors(
-    KinshipAncestor a,
-    KinshipAncestor b,
-  ) {
-    final totalComparison =
-        a.totalDistance.compareTo(b.totalDistance);
+  int _compareAncestors(KinshipAncestor a, KinshipAncestor b) {
+    final totalComparison = a.totalDistance.compareTo(b.totalDistance);
 
     if (totalComparison != 0) {
       return totalComparison;
     }
 
-    final aMax =
-        a.distanceFromA > a.distanceFromB
-            ? a.distanceFromA
-            : a.distanceFromB;
+    final aMax = a.distanceFromA > a.distanceFromB
+        ? a.distanceFromA
+        : a.distanceFromB;
 
-    final bMax =
-        b.distanceFromA > b.distanceFromB
-            ? b.distanceFromA
-            : b.distanceFromB;
+    final bMax = b.distanceFromA > b.distanceFromB
+        ? b.distanceFromA
+        : b.distanceFromB;
 
     return aMax.compareTo(bMax);
   }
@@ -180,8 +157,5 @@ class _AncestorState {
   final String personId;
   final int distance;
 
-  const _AncestorState({
-    required this.personId,
-    required this.distance,
-  });
+  const _AncestorState({required this.personId, required this.distance});
 }

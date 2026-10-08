@@ -68,6 +68,21 @@ class People extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+class PersonNicknames extends Table {
+  TextColumn get id => text()();
+
+  TextColumn get personId => text()();
+
+  TextColumn get nickname => text()();
+
+  DateTimeColumn get createdAt => dateTime()();
+
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 class ParentRelationships extends Table {
   TextColumn get id => text()();
 

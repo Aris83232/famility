@@ -1,10 +1,7 @@
 import '../entities/family_graph.dart';
 import '../enums/parent_relationship_type.dart';
 
-enum SiblingType {
-  full,
-  half,
-}
+enum SiblingType { full, half }
 
 class SiblingAnalysis {
   final SiblingType type;
@@ -25,17 +22,12 @@ class SiblingAnalysis {
   bool operator ==(Object other) {
     return other is SiblingAnalysis &&
         other.type == type &&
-        _sameIds(
-          other.sharedBiologicalParentIds,
-          sharedBiologicalParentIds,
-        );
+        _sameIds(other.sharedBiologicalParentIds, sharedBiologicalParentIds);
   }
 
   @override
-  int get hashCode => Object.hash(
-        type,
-        Object.hashAll(sharedBiologicalParentIds),
-      );
+  int get hashCode =>
+      Object.hash(type, Object.hashAll(sharedBiologicalParentIds));
 
   @override
   String toString() {
@@ -66,20 +58,13 @@ class SiblingAnalyzer {
       return null;
     }
 
-    if (!graph.containsPerson(personAId) ||
-        !graph.containsPerson(personBId)) {
+    if (!graph.containsPerson(personAId) || !graph.containsPerson(personBId)) {
       return null;
     }
 
-    final biologicalParentsA = _biologicalParentIds(
-      graph,
-      personAId,
-    );
+    final biologicalParentsA = _biologicalParentIds(graph, personAId);
 
-    final biologicalParentsB = _biologicalParentIds(
-      graph,
-      personBId,
-    );
+    final biologicalParentsB = _biologicalParentIds(graph, personBId);
 
     final sharedParents = biologicalParentsA
         .intersection(biologicalParentsB)
@@ -101,16 +86,12 @@ class SiblingAnalyzer {
     );
   }
 
-  Set<String> _biologicalParentIds(
-    FamilyGraph graph,
-    String personId,
-  ) {
+  Set<String> _biologicalParentIds(FamilyGraph graph, String personId) {
     return graph
         .parentsOf(personId)
         .where(
           (relationship) =>
-              relationship.type ==
-              ParentRelationshipType.biological,
+              relationship.type == ParentRelationshipType.biological,
         )
         .map((relationship) => relationship.parentId)
         .toSet();

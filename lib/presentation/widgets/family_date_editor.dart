@@ -36,17 +36,13 @@ class _FamilyDateEditorState extends State<FamilyDateEditor> {
 
     final date = widget.initialValue;
 
-    _yearController = TextEditingController(
-      text: date?.year?.toString() ?? '',
-    );
+    _yearController = TextEditingController(text: date?.year?.toString() ?? '');
 
     _monthController = TextEditingController(
       text: date?.month?.toString() ?? '',
     );
 
-    _dayController = TextEditingController(
-      text: date?.day?.toString() ?? '',
-    );
+    _dayController = TextEditingController(text: date?.day?.toString() ?? '');
 
     _precision = date?.precision ?? DatePrecision.year;
     _qualifier = date?.qualifier ?? DateQualifier.exact;
@@ -135,10 +131,7 @@ class _FamilyDateEditorState extends State<FamilyDateEditor> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              widget.label,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
+            Text(widget.label, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 12),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
@@ -180,15 +173,14 @@ class _FamilyDateEditorState extends State<FamilyDateEditor> {
                   border: OutlineInputBorder(),
                 ),
                 items: DateQualifier.values
-                    .where(
-                      (qualifier) => qualifier != DateQualifier.unknown,
-                    )
+                    .where((qualifier) => qualifier != DateQualifier.unknown)
                     .map((qualifier) {
-                  return DropdownMenuItem<DateQualifier>(
-                    value: qualifier,
-                    child: Text(_qualifierLabel(qualifier)),
-                  );
-                }).toList(),
+                      return DropdownMenuItem<DateQualifier>(
+                        value: qualifier,
+                        child: Text(_qualifierLabel(qualifier)),
+                      );
+                    })
+                    .toList(),
                 onChanged: (value) {
                   if (value == null) return;
 

@@ -14,10 +14,8 @@ class RelationshipClassifier {
   RelationshipClassifier({
     SiblingAnalyzer? siblingAnalyzer,
     CousinAnalyzer? cousinAnalyzer,
-  })  : siblingAnalyzer =
-            siblingAnalyzer ?? SiblingAnalyzer(),
-        cousinAnalyzer =
-            cousinAnalyzer ?? CousinAnalyzer();
+  }) : siblingAnalyzer = siblingAnalyzer ?? SiblingAnalyzer(),
+       cousinAnalyzer = cousinAnalyzer ?? CousinAnalyzer();
 
   RelationshipClassification classify({
     required FamilyGraph graph,
@@ -38,9 +36,7 @@ class RelationshipClassifier {
     return _classifyMultiStep(graph, path);
   }
 
-  RelationshipClassification _classifyDirect(
-    RelationshipPath path,
-  ) {
+  RelationshipClassification _classifyDirect(RelationshipPath path) {
     final step = path.steps.first;
 
     switch (step.type) {
@@ -58,9 +54,7 @@ class RelationshipClassifier {
     }
   }
 
-  RelationshipClassification _classifyParentStep(
-    RelationshipPathStep step,
-  ) {
+  RelationshipClassification _classifyParentStep(RelationshipPathStep step) {
     switch (step.parentRelationshipType) {
       case null:
       case ParentRelationshipType.biological:
@@ -87,9 +81,7 @@ class RelationshipClassifier {
     }
   }
 
-  RelationshipClassification _classifyChildStep(
-    RelationshipPathStep step,
-  ) {
+  RelationshipClassification _classifyChildStep(RelationshipPathStep step) {
     switch (step.parentRelationshipType) {
       case null:
       case ParentRelationshipType.biological:
@@ -189,18 +181,14 @@ class RelationshipClassifier {
      * This is where aunt/uncle, niece/nephew and cousins
      * are determined.
      */
-    return _classifyCommonAncestorRelationship(
-      graph: graph,
-      path: path,
-    );
+    return _classifyCommonAncestorRelationship(graph: graph, path: path);
   }
 
   RelationshipClassification _classifyCommonAncestorRelationship({
     required FamilyGraph graph,
     required RelationshipPath path,
   }) {
-    final ancestor =
-        cousinAnalyzer.findNearestCommonBiologicalAncestor(
+    final ancestor = cousinAnalyzer.findNearestCommonBiologicalAncestor(
       graph: graph,
       personAId: path.startPersonId,
       personBId: path.endPersonId,
@@ -226,8 +214,7 @@ class RelationshipClassifier {
      * A = 2
      * B = 1
      */
-    if ((a == 1 && b == 2) ||
-        (a == 2 && b == 1)) {
+    if ((a == 1 && b == 2) || (a == 2 && b == 1)) {
       final aIsAuntOrUncle = a == 1;
 
       if (aIsAuntOrUncle) {
@@ -263,18 +250,13 @@ class RelationshipClassifier {
      * etc.
      */
     if (a >= 2 && b >= 2) {
-      final cousinDegree =
-          (a < b ? a : b) - 1;
+      final cousinDegree = (a < b ? a : b) - 1;
 
-      final removal =
-          (a - b).abs();
+      final removal = (a - b).abs();
 
       return RelationshipClassification(
         category: RelationshipCategory.cousin,
-        name: _cousinName(
-          degree: cousinDegree,
-          removal: removal,
-        ),
+        name: _cousinName(degree: cousinDegree, removal: removal),
         generationDifference: a - b,
         cousinDegree: cousinDegree,
         removal: removal,
@@ -287,20 +269,16 @@ class RelationshipClassifier {
     );
   }
 
-  String _cousinName({
-    required int degree,
-    required int removal,
-  }) {
+  String _cousinName({required int degree, required int removal}) {
     final ordinal = _ordinal(degree);
 
     if (removal == 0) {
       return '$ordinal cousin';
     }
 
-    final removalText =
-        removal == 1
-            ? 'once removed'
-            : '$removal times removed';
+    final removalText = removal == 1
+        ? 'once removed'
+        : '$removal times removed';
 
     return '$ordinal cousin $removalText';
   }
@@ -318,9 +296,7 @@ class RelationshipClassifier {
     }
   }
 
-  RelationshipClassification _classifyAncestorRelationship(
-    int generations,
-  ) {
+  RelationshipClassification _classifyAncestorRelationship(int generations) {
     if (generations == 1) {
       return const RelationshipClassification(
         category: RelationshipCategory.parent,
@@ -344,9 +320,7 @@ class RelationshipClassifier {
     );
   }
 
-  RelationshipClassification _classifyDescendantRelationship(
-    int generations,
-  ) {
+  RelationshipClassification _classifyDescendantRelationship(int generations) {
     if (generations == 1) {
       return const RelationshipClassification(
         category: RelationshipCategory.child,

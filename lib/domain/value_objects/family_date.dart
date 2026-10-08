@@ -14,55 +14,53 @@ class FamilyDate {
     this.day,
     this.precision = DatePrecision.year,
     this.qualifier = DateQualifier.exact,
-  })  : assert(
-          qualifier == DateQualifier.unknown ||
-              year != null ||
-              month != null ||
-              day != null,
-          'A known date must contain at least one date component.',
-        ),
-        assert(
-          month == null || (month >= 1 && month <= 12),
-          'Month must be between 1 and 12.',
-        ),
-        assert(
-          day == null || (day >= 1 && day <= 31),
-          'Day must be between 1 and 31.',
-        );
+  }) : assert(
+         qualifier == DateQualifier.unknown ||
+             year != null ||
+             month != null ||
+             day != null,
+         'A known date must contain at least one date component.',
+       ),
+       assert(
+         month == null || (month >= 1 && month <= 12),
+         'Month must be between 1 and 12.',
+       ),
+       assert(
+         day == null || (day >= 1 && day <= 31),
+         'Day must be between 1 and 31.',
+       );
 
   const FamilyDate.unknown()
-      : year = null,
-        month = null,
-        day = null,
-        precision = DatePrecision.year,
-        qualifier = DateQualifier.unknown;
+    : year = null,
+      month = null,
+      day = null,
+      precision = DatePrecision.year,
+      qualifier = DateQualifier.unknown;
 
-  const FamilyDate.year(
-    int value, {
-    this.qualifier = DateQualifier.exact,
-  })  : year = value,
-        month = null,
-        day = null,
-        precision = DatePrecision.year;
+  const FamilyDate.year(int value, {this.qualifier = DateQualifier.exact})
+    : year = value,
+      month = null,
+      day = null,
+      precision = DatePrecision.year;
 
   const FamilyDate.month(
     int yearValue,
     int monthValue, {
     this.qualifier = DateQualifier.exact,
-  })  : year = yearValue,
-        month = monthValue,
-        day = null,
-        precision = DatePrecision.month;
+  }) : year = yearValue,
+       month = monthValue,
+       day = null,
+       precision = DatePrecision.month;
 
   const FamilyDate.day(
     int yearValue,
     int monthValue,
     int dayValue, {
     this.qualifier = DateQualifier.exact,
-  })  : year = yearValue,
-        month = monthValue,
-        day = dayValue,
-        precision = DatePrecision.day;
+  }) : year = yearValue,
+       month = monthValue,
+       day = dayValue,
+       precision = DatePrecision.day;
 
   @override
   bool operator ==(Object other) {
@@ -75,13 +73,7 @@ class FamilyDate {
   }
 
   @override
-  int get hashCode => Object.hash(
-        year,
-        month,
-        day,
-        precision,
-        qualifier,
-      );
+  int get hashCode => Object.hash(year, month, day, precision, qualifier);
 
   @override
   String toString() {

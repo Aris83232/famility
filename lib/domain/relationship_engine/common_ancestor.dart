@@ -20,11 +20,7 @@ class CommonAncestor {
   }
 
   @override
-  int get hashCode => Object.hash(
-        personId,
-        distanceFromA,
-        distanceFromB,
-      );
+  int get hashCode => Object.hash(personId, distanceFromA, distanceFromB);
 
   @override
   String toString() {

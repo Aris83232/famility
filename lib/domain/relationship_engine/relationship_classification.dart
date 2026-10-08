@@ -44,11 +44,6 @@ class RelationshipClassification {
   }
 
   @override
-  int get hashCode => Object.hash(
-        category,
-        name,
-        generationDifference,
-        cousinDegree,
-        removal,
-      );
+  int get hashCode =>
+      Object.hash(category, name, generationDifference, cousinDegree, removal);
 }

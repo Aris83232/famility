@@ -52,10 +52,7 @@ void main() {
     expect(result.isFullSibling, isFalse);
     expect(result.sharedParentCount, 1);
 
-    expect(
-      result.sharedBiologicalParentIds,
-      ['shared-parent'],
-    );
+    expect(result.sharedBiologicalParentIds, ['shared-parent']);
   });
 
   test('does not classify adoptive-only siblings as biological siblings', () {
@@ -73,9 +70,7 @@ void main() {
   });
 
   test('does not classify step-only siblings as biological siblings', () {
-    final graph = buildNonBiologicalSiblingGraph(
-      ParentRelationshipType.step,
-    );
+    final graph = buildNonBiologicalSiblingGraph(ParentRelationshipType.step);
 
     final result = analyzer.analyze(
       graph: graph,
@@ -256,9 +251,7 @@ FamilyGraph buildHalfSiblingGraph() {
   );
 }
 
-FamilyGraph buildNonBiologicalSiblingGraph(
-  ParentRelationshipType type,
-) {
+FamilyGraph buildNonBiologicalSiblingGraph(ParentRelationshipType type) {
   final now = DateTime(2026, 1, 1);
 
   final people = [
@@ -355,19 +348,13 @@ FamilyGraph buildUnrelatedGraph() {
 
   return FamilyGraph(
     familyId: 'family',
-    people: [
-      person('person-a', now),
-      person('person-b', now),
-    ],
+    people: [person('person-a', now), person('person-b', now)],
     parentRelationships: const [],
     partnerRelationships: const [],
   );
 }
 
-Person person(
-  String id,
-  DateTime now,
-) {
+Person person(String id, DateTime now) {
   return Person(
     id: id,
     familyId: 'family',
@@ -383,8 +370,7 @@ ParentRelationship parentRelationship({
   required String parentId,
   required String childId,
   required DateTime now,
-  ParentRelationshipType type =
-      ParentRelationshipType.biological,
+  ParentRelationshipType type = ParentRelationshipType.biological,
 }) {
   return ParentRelationship(
     id: id,

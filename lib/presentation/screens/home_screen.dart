@@ -35,9 +35,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Future<void> _openCreateFamily() async {
-    final created = await Navigator.of(context).pushNamed(
-      AppRouter.createFamily,
-    );
+    final created = await Navigator.of(context)
+        .pushNamed(AppRouter.createFamily);
 
     if (!mounted) return;
 
@@ -47,10 +46,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Future<void> _openFamily(String familyId) async {
-    await Navigator.of(context).pushNamed(
-      AppRouter.family,
-      arguments: familyId,
-    );
+    await Navigator.of(context)
+        .pushNamed(AppRouter.family, arguments: familyId);
 
     if (!mounted) return;
 
@@ -74,9 +71,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         future: _familiesFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            return const Center(child: CircularProgressIndicator());
           }
 
           if (snapshot.hasError) {
@@ -90,9 +85,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           final families = snapshot.data ?? [];
 
           if (families.isEmpty) {
-            return _EmptyFamilyState(
-              onCreateFamily: _openCreateFamily,
-            );
+            return _EmptyFamilyState(onCreateFamily: _openCreateFamily);
           }
 
           return RefreshIndicator(
@@ -139,9 +132,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 class _EmptyFamilyState extends StatelessWidget {
   final VoidCallback onCreateFamily;
 
-  const _EmptyFamilyState({
-    required this.onCreateFamily,
-  });
+  const _EmptyFamilyState({required this.onCreateFamily});
 
   @override
   Widget build(BuildContext context) {
@@ -151,10 +142,7 @@ class _EmptyFamilyState extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
-              Icons.family_restroom,
-              size: 72,
-            ),
+            const Icon(Icons.family_restroom, size: 72),
             const SizedBox(height: 24),
             Text(
               'No Families Yet',
@@ -198,10 +186,7 @@ class _ErrorState extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
-              Icons.error_outline,
-              size: 56,
-            ),
+            const Icon(Icons.error_outline, size: 56),
             const SizedBox(height: 16),
             Text(
               message,
@@ -210,10 +195,7 @@ class _ErrorState extends StatelessWidget {
             ),
             if (error != null) ...[
               const SizedBox(height: 8),
-              Text(
-                '$error',
-                textAlign: TextAlign.center,
-              ),
+              Text('$error', textAlign: TextAlign.center),
             ],
             const SizedBox(height: 24),
             FilledButton.icon(

@@ -37,10 +37,7 @@ void main() {
 
       expect(path, isNotNull);
 
-      final result = classifier.classify(
-        graph: graph,
-        path: path!,
-      );
+      final result = classifier.classify(graph: graph, path: path!);
 
       expect(
         result,
@@ -63,10 +60,7 @@ void main() {
 
       expect(path, isNotNull);
 
-      final result = classifier.classify(
-        graph: graph,
-        path: path!,
-      );
+      final result = classifier.classify(graph: graph, path: path!);
 
       expect(result.category, RelationshipCategory.parent);
       expect(result.name, 'Parent');
@@ -84,10 +78,7 @@ void main() {
 
       expect(path, isNotNull);
 
-      final result = classifier.classify(
-        graph: graph,
-        path: path!,
-      );
+      final result = classifier.classify(graph: graph, path: path!);
 
       expect(result.category, RelationshipCategory.child);
       expect(result.name, 'Child');
@@ -95,9 +86,7 @@ void main() {
     });
 
     test('classifies adoptive parent', () {
-      final graph = buildGraph(
-        parentType: ParentRelationshipType.adoptive,
-      );
+      final graph = buildGraph(parentType: ParentRelationshipType.adoptive);
 
       final path = finder.findShortestPath(
         graph: graph,
@@ -107,10 +96,7 @@ void main() {
 
       expect(path, isNotNull);
 
-      final result = classifier.classify(
-        graph: graph,
-        path: path!,
-      );
+      final result = classifier.classify(graph: graph, path: path!);
 
       expect(result.category, RelationshipCategory.adoptive);
       expect(result.name, 'Adoptive parent');
@@ -118,9 +104,7 @@ void main() {
     });
 
     test('classifies adopted child', () {
-      final graph = buildGraph(
-        parentType: ParentRelationshipType.adoptive,
-      );
+      final graph = buildGraph(parentType: ParentRelationshipType.adoptive);
 
       final path = finder.findShortestPath(
         graph: graph,
@@ -130,10 +114,7 @@ void main() {
 
       expect(path, isNotNull);
 
-      final result = classifier.classify(
-        graph: graph,
-        path: path!,
-      );
+      final result = classifier.classify(graph: graph, path: path!);
 
       expect(result.category, RelationshipCategory.adoptive);
       expect(result.name, 'Adopted child');
@@ -141,9 +122,7 @@ void main() {
     });
 
     test('classifies step-parent', () {
-      final graph = buildGraph(
-        parentType: ParentRelationshipType.step,
-      );
+      final graph = buildGraph(parentType: ParentRelationshipType.step);
 
       final path = finder.findShortestPath(
         graph: graph,
@@ -153,10 +132,7 @@ void main() {
 
       expect(path, isNotNull);
 
-      final result = classifier.classify(
-        graph: graph,
-        path: path!,
-      );
+      final result = classifier.classify(graph: graph, path: path!);
 
       expect(result.category, RelationshipCategory.step);
       expect(result.name, 'Step-parent');
@@ -164,9 +140,7 @@ void main() {
     });
 
     test('classifies step-child', () {
-      final graph = buildGraph(
-        parentType: ParentRelationshipType.step,
-      );
+      final graph = buildGraph(parentType: ParentRelationshipType.step);
 
       final path = finder.findShortestPath(
         graph: graph,
@@ -176,10 +150,7 @@ void main() {
 
       expect(path, isNotNull);
 
-      final result = classifier.classify(
-        graph: graph,
-        path: path!,
-      );
+      final result = classifier.classify(graph: graph, path: path!);
 
       expect(result.category, RelationshipCategory.step);
       expect(result.name, 'Step-child');
@@ -197,23 +168,15 @@ void main() {
 
       expect(path, isNotNull);
 
-      final result = classifier.classify(
-        graph: graph,
-        path: path!,
-      );
+      final result = classifier.classify(graph: graph, path: path!);
 
-      expect(
-        result.category,
-        RelationshipCategory.spouseOrPartner,
-      );
+      expect(result.category, RelationshipCategory.spouseOrPartner);
 
       expect(result.name, 'Spouse or partner');
     });
 
     test('classifies unknown parent relationship as Parent', () {
-      final graph = buildGraph(
-        parentType: ParentRelationshipType.unknown,
-      );
+      final graph = buildGraph(parentType: ParentRelationshipType.unknown);
 
       final path = finder.findShortestPath(
         graph: graph,
@@ -223,10 +186,7 @@ void main() {
 
       expect(path, isNotNull);
 
-      final result = classifier.classify(
-        graph: graph,
-        path: path!,
-      );
+      final result = classifier.classify(graph: graph, path: path!);
 
       expect(result.category, RelationshipCategory.parent);
       expect(result.name, 'Parent');
@@ -245,10 +205,7 @@ void main() {
       expect(path, isNotNull);
       expect(path!.length, 2);
 
-      final result = classifier.classify(
-        graph: graph,
-        path: path,
-      );
+      final result = classifier.classify(graph: graph, path: path);
 
       expect(result.category, RelationshipCategory.grandparent);
       expect(result.name, 'Grandparent');
@@ -267,10 +224,7 @@ void main() {
       expect(path, isNotNull);
       expect(path!.length, 2);
 
-      final result = classifier.classify(
-        graph: graph,
-        path: path,
-      );
+      final result = classifier.classify(graph: graph, path: path);
 
       expect(result.category, RelationshipCategory.grandchild);
       expect(result.name, 'Grandchild');
@@ -289,10 +243,7 @@ void main() {
       expect(path, isNotNull);
       expect(path!.length, 3);
 
-      final result = classifier.classify(
-        graph: graph,
-        path: path,
-      );
+      final result = classifier.classify(graph: graph, path: path);
 
       expect(result.category, RelationshipCategory.grandparent);
       expect(result.name, 'Great-grandparent');
@@ -311,10 +262,7 @@ void main() {
       expect(path, isNotNull);
       expect(path!.length, 3);
 
-      final result = classifier.classify(
-        graph: graph,
-        path: path,
-      );
+      final result = classifier.classify(graph: graph, path: path);
 
       expect(result.category, RelationshipCategory.grandchild);
       expect(result.name, 'Great-grandchild');
@@ -333,10 +281,7 @@ void main() {
       expect(path, isNotNull);
       expect(path!.length, 5);
 
-      final result = classifier.classify(
-        graph: graph,
-        path: path,
-      );
+      final result = classifier.classify(graph: graph, path: path);
 
       expect(result.category, RelationshipCategory.grandparent);
       expect(result.name, 'Great-Great-Great-grandparent');
@@ -354,10 +299,7 @@ void main() {
 
       expect(path, isNotNull);
 
-      final result = classifier.classify(
-        graph: graph,
-        path: path!,
-      );
+      final result = classifier.classify(graph: graph, path: path!);
 
       expect(result.category, RelationshipCategory.sibling);
       expect(result.name, 'Sibling');
@@ -375,10 +317,7 @@ void main() {
 
       expect(path, isNotNull);
 
-      final result = classifier.classify(
-        graph: graph,
-        path: path!,
-      );
+      final result = classifier.classify(graph: graph, path: path!);
 
       expect(result.category, RelationshipCategory.halfSibling);
       expect(result.name, 'Half-sibling');
@@ -398,32 +337,25 @@ void main() {
             fromPersonId: 'child-a',
             toPersonId: 'parent',
             type: RelationshipPathStepType.parent,
-            parentRelationshipType:
-                ParentRelationshipType.adoptive,
+            parentRelationshipType: ParentRelationshipType.adoptive,
           ),
           const RelationshipPathStep(
             fromPersonId: 'parent',
             toPersonId: 'child-b',
             type: RelationshipPathStepType.child,
-            parentRelationshipType:
-                ParentRelationshipType.adoptive,
+            parentRelationshipType: ParentRelationshipType.adoptive,
           ),
         ],
       );
 
-      final result = classifier.classify(
-        graph: graph,
-        path: path,
-      );
+      final result = classifier.classify(graph: graph, path: path);
 
       expect(result.category, RelationshipCategory.complex);
       expect(result.name, 'Complex relationship');
     });
 
     test('does not classify step-only siblings as biological siblings', () {
-      final graph = buildNonBiologicalSiblingGraph(
-        ParentRelationshipType.step,
-      );
+      final graph = buildNonBiologicalSiblingGraph(ParentRelationshipType.step);
 
       final path = RelationshipPath(
         startPersonId: 'child-a',
@@ -444,10 +376,7 @@ void main() {
         ],
       );
 
-      final result = classifier.classify(
-        graph: graph,
-        path: path,
-      );
+      final result = classifier.classify(graph: graph, path: path);
 
       expect(result.category, RelationshipCategory.complex);
       expect(result.name, 'Complex relationship');
@@ -456,8 +385,7 @@ void main() {
 }
 
 FamilyGraph buildGraph({
-  ParentRelationshipType parentType =
-      ParentRelationshipType.biological,
+  ParentRelationshipType parentType = ParentRelationshipType.biological,
 }) {
   final now = DateTime(2026, 1, 1);
 
@@ -494,12 +422,8 @@ FamilyGraph buildGraph({
   return FamilyGraph(
     familyId: 'family',
     people: people,
-    parentRelationships: [
-      parentRelationship,
-    ],
-    partnerRelationships: [
-      partnerRelationship,
-    ],
+    parentRelationships: [parentRelationship],
+    partnerRelationships: [partnerRelationship],
   );
 }
 
@@ -633,9 +557,7 @@ FamilyGraph buildHalfSiblingGraph() {
   );
 }
 
-FamilyGraph buildNonBiologicalSiblingGraph(
-  ParentRelationshipType type,
-) {
+FamilyGraph buildNonBiologicalSiblingGraph(ParentRelationshipType type) {
   final now = DateTime(2026, 1, 1);
 
   final people = [
@@ -669,10 +591,7 @@ FamilyGraph buildNonBiologicalSiblingGraph(
   );
 }
 
-Person person(
-  String id,
-  DateTime now,
-) {
+Person person(String id, DateTime now) {
   return Person(
     id: id,
     familyId: 'family',
@@ -688,8 +607,7 @@ ParentRelationship parentRelationship({
   required String parentId,
   required String childId,
   required DateTime now,
-  ParentRelationshipType type =
-      ParentRelationshipType.biological,
+  ParentRelationshipType type = ParentRelationshipType.biological,
 }) {
   return ParentRelationship(
     id: id,

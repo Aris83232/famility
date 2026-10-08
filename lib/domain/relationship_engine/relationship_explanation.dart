@@ -26,12 +26,8 @@ class RelationshipExplanation {
   }
 
   @override
-  int get hashCode => Object.hash(
-        classification,
-        path,
-        Object.hashAll(steps),
-        summary,
-      );
+  int get hashCode =>
+      Object.hash(classification, path, Object.hashAll(steps), summary);
 
   @override
   String toString() {
@@ -41,10 +37,7 @@ class RelationshipExplanation {
         'summary: $summary)';
   }
 
-  static bool _sameList(
-    List<String> a,
-    List<String> b,
-  ) {
+  static bool _sameList(List<String> a, List<String> b) {
     if (a.length != b.length) return false;
 
     for (var i = 0; i < a.length; i++) {

@@ -45,11 +45,8 @@ class RelationshipPath {
   }
 
   @override
-  int get hashCode => Object.hash(
-        startPersonId,
-        endPersonId,
-        Object.hashAll(steps),
-      );
+  int get hashCode =>
+      Object.hash(startPersonId, endPersonId, Object.hashAll(steps));
 
   @override
   String toString() {

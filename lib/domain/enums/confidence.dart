@@ -1,6 +1,1 @@
-enum Confidence {
-  confirmed,
-  probable,
-  possible,
-  unknown,
-}
+enum Confidence { confirmed, probable, possible, unknown }

@@ -1,5 +1,1 @@
-enum DatePrecision {
-  year,
-  month,
-  day,
-}
+enum DatePrecision { year, month, day }

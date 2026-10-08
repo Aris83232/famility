@@ -20,9 +20,10 @@ class FamilyGraph {
 
   late final UnmodifiableMapView<String, Person> _peopleById =
       UnmodifiableMapView<String, Person>({
-    for (final person in people)
-      if (!person.isDeleted && person.familyId == familyId) person.id: person,
-  });
+        for (final person in people)
+          if (!person.isDeleted && person.familyId == familyId)
+            person.id: person,
+      });
 
   late final Map<String, List<ParentRelationship>> _parentsByChild =
       _buildParentIndex();
@@ -38,9 +39,9 @@ class FamilyGraph {
     required List<Person> people,
     required List<ParentRelationship> parentRelationships,
     required List<PartnerRelationship> partnerRelationships,
-  })  : people = List.unmodifiable(people),
-        parentRelationships = List.unmodifiable(parentRelationships),
-        partnerRelationships = List.unmodifiable(partnerRelationships);
+  }) : people = List.unmodifiable(people),
+       parentRelationships = List.unmodifiable(parentRelationships),
+       partnerRelationships = List.unmodifiable(partnerRelationships);
 
   /// Returns an active person by ID.
   Person? personById(String personId) {
@@ -110,9 +111,8 @@ class FamilyGraph {
 
   /// Returns whether two people have an active parent-child relationship.
   bool areParentAndChild(String parentId, String childId) {
-    return parentsOf(childId).any(
-      (relationship) => relationship.parentId == parentId,
-    );
+    return parentsOf(childId)
+        .any((relationship) => relationship.parentId == parentId);
   }
 
   /// Returns whether two people have an active partner relationship.

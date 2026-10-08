@@ -12,18 +12,10 @@ class RelationshipExplainer {
     required RelationshipPath path,
   }) {
     final steps = path.steps
-        .map(
-          (step) => _describeStep(
-            graph: graph,
-            step: step,
-          ),
-        )
+        .map((step) => _describeStep(graph: graph, step: step))
         .toList(growable: false);
 
-    final summary = _buildSummary(
-      classification: classification,
-      steps: steps,
-    );
+    final summary = _buildSummary(classification: classification, steps: steps);
 
     return RelationshipExplanation(
       classification: classification,
@@ -55,9 +47,7 @@ class RelationshipExplainer {
     }
   }
 
-  String _parentTypeName(
-    ParentRelationshipType? type,
-  ) {
+  String _parentTypeName(ParentRelationshipType? type) {
     switch (type) {
       case ParentRelationshipType.adoptive:
         return 'Adoptive parent';
@@ -74,9 +64,7 @@ class RelationshipExplainer {
     }
   }
 
-  String _childTypeName(
-    ParentRelationshipType? type,
-  ) {
+  String _childTypeName(ParentRelationshipType? type) {
     switch (type) {
       case ParentRelationshipType.adoptive:
         return 'Adopted child';

@@ -46,19 +46,11 @@ void main() {
 
     final activeFamilies = await repository.getAll();
 
-    expect(
-      activeFamilies.any((item) => item.id == 'family-2'),
-      isFalse,
-    );
+    expect(activeFamilies.any((item) => item.id == 'family-2'), isFalse);
 
-    final allFamilies = await repository.getAll(
-      includeDeleted: true,
-    );
+    final allFamilies = await repository.getAll(includeDeleted: true);
 
-    expect(
-      allFamilies.any((item) => item.id == 'family-2'),
-      isTrue,
-    );
+    expect(allFamilies.any((item) => item.id == 'family-2'), isTrue);
   });
 
   test('restores a soft-deleted family', () async {
@@ -74,16 +66,10 @@ void main() {
     await repository.save(family);
     await repository.softDelete('family-3');
 
-    expect(
-      await repository.getById('family-3'),
-      isNull,
-    );
+    expect(await repository.getById('family-3'), isNull);
 
     expect(
-      await repository.getById(
-        'family-3',
-        includeDeleted: true,
-      ),
+      await repository.getById('family-3', includeDeleted: true),
       isNotNull,
     );
 

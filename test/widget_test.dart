@@ -8,17 +8,13 @@ import 'package:famility/data/database/app_database.dart';
 
 void main() {
   testWidgets('Famility app starts successfully', (tester) async {
-    final database = AppDatabase.forTesting(
-      NativeDatabase.memory(),
-    );
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
 
     addTearDown(database.close);
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          databaseProvider.overrideWithValue(database),
-        ],
+        overrides: [databaseProvider.overrideWithValue(database)],
         child: const FamilityApp(),
       ),
     );

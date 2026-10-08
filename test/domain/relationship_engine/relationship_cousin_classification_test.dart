@@ -33,15 +33,9 @@ void main() {
 
     expect(path, isNotNull);
 
-    final result = classifier.classify(
-      graph: graph,
-      path: path!,
-    );
+    final result = classifier.classify(graph: graph, path: path!);
 
-    expect(
-      result.category,
-      RelationshipCategory.auntOrUncle,
-    );
+    expect(result.category, RelationshipCategory.auntOrUncle);
 
     expect(result.name, 'Aunt or uncle');
     expect(result.generationDifference, 1);
@@ -58,15 +52,9 @@ void main() {
 
     expect(path, isNotNull);
 
-    final result = classifier.classify(
-      graph: graph,
-      path: path!,
-    );
+    final result = classifier.classify(graph: graph, path: path!);
 
-    expect(
-      result.category,
-      RelationshipCategory.nieceOrNephew,
-    );
+    expect(result.category, RelationshipCategory.nieceOrNephew);
 
     expect(result.name, 'Niece or nephew');
     expect(result.generationDifference, -1);
@@ -83,10 +71,7 @@ void main() {
 
     expect(path, isNotNull);
 
-    final result = classifier.classify(
-      graph: graph,
-      path: path!,
-    );
+    final result = classifier.classify(graph: graph, path: path!);
 
     expect(result.category, RelationshipCategory.cousin);
     expect(result.name, '1st cousin');
@@ -106,10 +91,7 @@ void main() {
 
     expect(path, isNotNull);
 
-    final result = classifier.classify(
-      graph: graph,
-      path: path!,
-    );
+    final result = classifier.classify(graph: graph, path: path!);
 
     expect(result.category, RelationshipCategory.cousin);
     expect(result.name, '2nd cousin');
@@ -129,10 +111,7 @@ void main() {
 
     expect(path, isNotNull);
 
-    final result = classifier.classify(
-      graph: graph,
-      path: path!,
-    );
+    final result = classifier.classify(graph: graph, path: path!);
 
     expect(result.category, RelationshipCategory.cousin);
     expect(result.name, '1st cousin once removed');
@@ -152,10 +131,7 @@ void main() {
 
     expect(path, isNotNull);
 
-    final result = classifier.classify(
-      graph: graph,
-      path: path!,
-    );
+    final result = classifier.classify(graph: graph, path: path!);
 
     expect(result.category, RelationshipCategory.cousin);
     expect(result.name, '1st cousin once removed');
@@ -175,23 +151,18 @@ void main() {
           fromPersonId: 'person-a',
           toPersonId: 'parent',
           type: RelationshipPathStepType.parent,
-          parentRelationshipType:
-              ParentRelationshipType.adoptive,
+          parentRelationshipType: ParentRelationshipType.adoptive,
         ),
         const RelationshipPathStep(
           fromPersonId: 'parent',
           toPersonId: 'person-b',
           type: RelationshipPathStepType.child,
-          parentRelationshipType:
-              ParentRelationshipType.adoptive,
+          parentRelationshipType: ParentRelationshipType.adoptive,
         ),
       ],
     );
 
-    final result = classifier.classify(
-      graph: graph,
-      path: path,
-    );
+    final result = classifier.classify(graph: graph, path: path);
 
     expect(result.category, RelationshipCategory.complex);
   });
@@ -429,10 +400,7 @@ FamilyGraph buildAdoptiveOnlyGraph() {
   );
 }
 
-Person person(
-  String id,
-  DateTime now,
-) {
+Person person(String id, DateTime now) {
   return Person(
     id: id,
     familyId: 'family',
@@ -448,8 +416,7 @@ ParentRelationship parentRelationship({
   required String parentId,
   required String childId,
   required DateTime now,
-  ParentRelationshipType type =
-      ParentRelationshipType.biological,
+  ParentRelationshipType type = ParentRelationshipType.biological,
 }) {
   return ParentRelationship(
     id: id,

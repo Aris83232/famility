@@ -20,12 +20,10 @@ class EditPartnerDialog extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<EditPartnerDialog> createState() =>
-      _EditPartnerDialogState();
+  ConsumerState<EditPartnerDialog> createState() => _EditPartnerDialogState();
 }
 
-class _EditPartnerDialogState
-    extends ConsumerState<EditPartnerDialog> {
+class _EditPartnerDialogState extends ConsumerState<EditPartnerDialog> {
   late PartnerRelationshipType _type;
   late Confidence _confidence;
 
@@ -83,8 +81,7 @@ class _EditPartnerDialogState
     );
 
     try {
-      final command =
-          ref.read(updatePartnerRelationshipProvider);
+      final command = ref.read(updatePartnerRelationshipProvider);
 
       final result = await command.execute(relationship);
 
@@ -111,24 +108,17 @@ class _EditPartnerDialogState
         _saving = false;
       });
 
-      _showError(
-        'Unable to update partner relationship: $error',
-      );
+      _showError('Unable to update partner relationship: $error');
     }
   }
 
   void _showError(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-      ),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   void _showValidationErrors(List<dynamic> errors) {
-    final message = errors
-        .map((error) => error.message)
-        .join('\n');
+    final message = errors.map((error) => error.message).join('\n');
 
     showDialog<void>(
       context: context,
@@ -161,38 +151,30 @@ class _EditPartnerDialogState
           children: [
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const CircleAvatar(
-                child: Icon(Icons.person),
-              ),
+              leading: const CircleAvatar(child: Icon(Icons.person)),
               title: Text(widget.person.name),
               subtitle: const Text('Person'),
             ),
             const Icon(Icons.favorite),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const CircleAvatar(
-                child: Icon(Icons.person),
-              ),
+              leading: const CircleAvatar(child: Icon(Icons.person)),
               title: Text(widget.partner.name),
               subtitle: const Text('Partner'),
             ),
             const SizedBox(height: 20),
-            DropdownButtonFormField<
-                PartnerRelationshipType>(
+            DropdownButtonFormField<PartnerRelationshipType>(
               initialValue: _type,
               decoration: const InputDecoration(
                 labelText: 'Relationship type',
                 border: OutlineInputBorder(),
               ),
-              items: PartnerRelationshipType.values.map(
-                (type) {
-                  return DropdownMenuItem<
-                      PartnerRelationshipType>(
-                    value: type,
-                    child: Text(_typeLabel(type)),
-                  );
-                },
-              ).toList(),
+              items: PartnerRelationshipType.values.map((type) {
+                return DropdownMenuItem<PartnerRelationshipType>(
+                  value: type,
+                  child: Text(_typeLabel(type)),
+                );
+              }).toList(),
               onChanged: _saving
                   ? null
                   : (value) {
@@ -212,16 +194,12 @@ class _EditPartnerDialogState
                 labelText: 'Confidence',
                 border: OutlineInputBorder(),
               ),
-              items: Confidence.values.map(
-                (confidence) {
-                  return DropdownMenuItem<Confidence>(
-                    value: confidence,
-                    child: Text(
-                      _confidenceLabel(confidence),
-                    ),
-                  );
-                },
-              ).toList(),
+              items: Confidence.values.map((confidence) {
+                return DropdownMenuItem<Confidence>(
+                  value: confidence,
+                  child: Text(_confidenceLabel(confidence)),
+                );
+              }).toList(),
               onChanged: _saving
                   ? null
                   : (value) {
@@ -252,14 +230,10 @@ class _EditPartnerDialogState
               ? const SizedBox(
                   width: 18,
                   height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                  ),
+                  child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.save),
-          label: Text(
-            _saving ? 'Saving...' : 'Save Changes',
-          ),
+          label: Text(_saving ? 'Saving...' : 'Save Changes'),
         ),
       ],
     );

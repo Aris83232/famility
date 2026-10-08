@@ -15,8 +15,7 @@ void main() {
       final graph = buildFirstCousinGraph();
       final analyzer = CousinAnalyzer();
 
-      final ancestor =
-          analyzer.findNearestCommonBiologicalAncestor(
+      final ancestor = analyzer.findNearestCommonBiologicalAncestor(
         graph: graph,
         personAId: 'cousin-a',
         personBId: 'cousin-b',
@@ -33,8 +32,7 @@ void main() {
       final graph = buildSecondCousinGraph();
       final analyzer = CousinAnalyzer();
 
-      final ancestor =
-          analyzer.findNearestCommonBiologicalAncestor(
+      final ancestor = analyzer.findNearestCommonBiologicalAncestor(
         graph: graph,
         personAId: 'person-a',
         personBId: 'person-b',
@@ -51,8 +49,7 @@ void main() {
       final graph = buildFirstCousinOnceRemovedGraph();
       final analyzer = CousinAnalyzer();
 
-      final ancestor =
-          analyzer.findNearestCommonBiologicalAncestor(
+      final ancestor = analyzer.findNearestCommonBiologicalAncestor(
         graph: graph,
         personAId: 'cousin',
         personBId: 'removed',
@@ -69,8 +66,7 @@ void main() {
       final graph = buildAdoptiveOnlyGraph();
       final analyzer = CousinAnalyzer();
 
-      final ancestor =
-          analyzer.findNearestCommonBiologicalAncestor(
+      final ancestor = analyzer.findNearestCommonBiologicalAncestor(
         graph: graph,
         personAId: 'person-a',
         personBId: 'person-b',
@@ -83,8 +79,7 @@ void main() {
       final graph = buildUnrelatedGraph();
       final analyzer = CousinAnalyzer();
 
-      final ancestor =
-          analyzer.findNearestCommonBiologicalAncestor(
+      final ancestor = analyzer.findNearestCommonBiologicalAncestor(
         graph: graph,
         personAId: 'person-a',
         personBId: 'person-b',
@@ -97,8 +92,7 @@ void main() {
       final graph = buildFirstCousinGraph();
       final analyzer = CousinAnalyzer();
 
-      final ancestor =
-          analyzer.findNearestCommonBiologicalAncestor(
+      final ancestor = analyzer.findNearestCommonBiologicalAncestor(
         graph: graph,
         personAId: 'cousin-a',
         personBId: 'cousin-a',
@@ -307,19 +301,13 @@ FamilyGraph buildUnrelatedGraph() {
 
   return FamilyGraph(
     familyId: 'family',
-    people: [
-      person('person-a', now),
-      person('person-b', now),
-    ],
+    people: [person('person-a', now), person('person-b', now)],
     parentRelationships: const [],
     partnerRelationships: const [],
   );
 }
 
-Person person(
-  String id,
-  DateTime now,
-) {
+Person person(String id, DateTime now) {
   return Person(
     id: id,
     familyId: 'family',
@@ -335,8 +323,7 @@ ParentRelationship parentRelationship({
   required String parentId,
   required String childId,
   required DateTime now,
-  ParentRelationshipType type =
-      ParentRelationshipType.biological,
+  ParentRelationshipType type = ParentRelationshipType.biological,
 }) {
   return ParentRelationship(
     id: id,

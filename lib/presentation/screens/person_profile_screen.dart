@@ -14,18 +14,14 @@ import '../widgets/partner_relationship_section.dart';
 class PersonProfileScreen extends ConsumerStatefulWidget {
   final String personId;
 
-  const PersonProfileScreen({
-    super.key,
-    required this.personId,
-  });
+  const PersonProfileScreen({super.key, required this.personId});
 
   @override
   ConsumerState<PersonProfileScreen> createState() =>
       _PersonProfileScreenState();
 }
 
-class _PersonProfileScreenState
-    extends ConsumerState<PersonProfileScreen> {
+class _PersonProfileScreenState extends ConsumerState<PersonProfileScreen> {
   late Future<Person?> _personFuture;
 
   Person? _currentPerson;
@@ -37,16 +33,12 @@ class _PersonProfileScreenState
   }
 
   void _loadPerson() {
-    _personFuture = ref.read(getPersonProvider).execute(
-          widget.personId,
-        );
+    _personFuture = ref.read(getPersonProvider).execute(widget.personId);
   }
 
   Future<void> _editPerson() async {
-    final result = await Navigator.of(context).pushNamed(
-      AppRouter.editPerson,
-      arguments: widget.personId,
-    );
+    final result = await Navigator.of(context)
+        .pushNamed(AppRouter.editPerson, arguments: widget.personId);
 
     if (!mounted) {
       return;
@@ -99,11 +91,8 @@ class _PersonProfileScreenState
         return;
       }
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Person deleted.'),
-        ),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Person deleted.')));
 
       Navigator.of(context).pop(true);
     } catch (error) {
@@ -112,9 +101,7 @@ class _PersonProfileScreenState
       }
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Unable to delete person: $error'),
-        ),
+        SnackBar(content: Text('Unable to delete person: $error')),
       );
     }
   }
@@ -257,9 +244,7 @@ class _PersonProfileScreenState
         future: _personFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            return const Center(child: CircularProgressIndicator());
           }
 
           if (snapshot.hasError) {
@@ -277,9 +262,7 @@ class _PersonProfileScreenState
           final person = snapshot.data;
 
           if (person == null) {
-            return const Center(
-              child: Text('Person not found.'),
-            );
+            return const Center(child: Text('Person not found.'));
           }
 
           _currentPerson = person;
@@ -311,10 +294,9 @@ class _PersonProfileScreenState
                     ),
                     _InfoRow(
                       label: 'Place',
-                      value:
-                          person.birthPlace?.trim().isNotEmpty == true
-                              ? person.birthPlace!.trim()
-                              : 'Not recorded',
+                      value: person.birthPlace?.trim().isNotEmpty == true
+                          ? person.birthPlace!.trim()
+                          : 'Not recorded',
                     ),
                   ],
                 ),
@@ -329,10 +311,9 @@ class _PersonProfileScreenState
                     ),
                     _InfoRow(
                       label: 'Place',
-                      value:
-                          person.deathPlace?.trim().isNotEmpty == true
-                              ? person.deathPlace!.trim()
-                              : 'Not recorded',
+                      value: person.deathPlace?.trim().isNotEmpty == true
+                          ? person.deathPlace!.trim()
+                          : 'Not recorded',
                     ),
                   ],
                 ),
@@ -372,27 +353,21 @@ class _PersonProfileScreenState
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     const SizedBox(height: 8),
-                    ParentRelationshipSection(
-                      child: person,
-                    ),
+                    ParentRelationshipSection(child: person),
                     const SizedBox(height: 24),
                     Text(
                       'Children',
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     const SizedBox(height: 8),
-                    ChildRelationshipSection(
-                      parent: person,
-                    ),
+                    ChildRelationshipSection(parent: person),
                     const SizedBox(height: 24),
                     Text(
                       'Partners',
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     const SizedBox(height: 8),
-                    PartnerRelationshipSection(
-                      person: person,
-                    ),
+                    PartnerRelationshipSection(person: person),
                   ],
                 ),
                 const SizedBox(height: 24),
@@ -421,10 +396,7 @@ class _ProfileHeader extends StatelessWidget {
   final String name;
   final String gender;
 
-  const _ProfileHeader({
-    required this.name,
-    required this.gender,
-  });
+  const _ProfileHeader({required this.name, required this.gender});
 
   @override
   Widget build(BuildContext context) {
@@ -451,10 +423,7 @@ class _ProfileHeader extends StatelessWidget {
               style: Theme.of(context).textTheme.headlineSmall,
             ),
             const SizedBox(height: 6),
-            Text(
-              gender,
-              style: Theme.of(context).textTheme.bodyLarge,
-            ),
+            Text(gender, style: Theme.of(context).textTheme.bodyLarge),
           ],
         ),
       ),
@@ -485,10 +454,7 @@ class _SectionCard extends StatelessWidget {
               children: [
                 Icon(icon),
                 const SizedBox(width: 10),
-                Text(
-                  title,
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
+                Text(title, style: Theme.of(context).textTheme.titleLarge),
               ],
             ),
             const SizedBox(height: 16),
@@ -504,10 +470,7 @@ class _InfoRow extends StatelessWidget {
   final String label;
   final String value;
 
-  const _InfoRow({
-    required this.label,
-    required this.value,
-  });
+  const _InfoRow({required this.label, required this.value});
 
   @override
   Widget build(BuildContext context) {
@@ -518,16 +481,10 @@ class _InfoRow extends StatelessWidget {
         children: [
           SizedBox(
             width: 80,
-            child: Text(
-              label,
-              style: Theme.of(context).textTheme.labelLarge,
-            ),
+            child: Text(label, style: Theme.of(context).textTheme.labelLarge),
           ),
           Expanded(
-            child: Text(
-              value,
-              style: Theme.of(context).textTheme.bodyLarge,
-            ),
+            child: Text(value, style: Theme.of(context).textTheme.bodyLarge),
           ),
         ],
       ),

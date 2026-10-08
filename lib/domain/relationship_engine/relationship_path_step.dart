@@ -1,10 +1,6 @@
 import '../enums/parent_relationship_type.dart';
 
-enum RelationshipPathStepType {
-  parent,
-  child,
-  partner,
-}
+enum RelationshipPathStepType { parent, child, partner }
 
 class RelationshipPathStep {
   final String fromPersonId;
@@ -44,12 +40,8 @@ class RelationshipPathStep {
   }
 
   @override
-  int get hashCode => Object.hash(
-        fromPersonId,
-        toPersonId,
-        type,
-        parentRelationshipType,
-      );
+  int get hashCode =>
+      Object.hash(fromPersonId, toPersonId, type, parentRelationshipType);
 
   @override
   String toString() {

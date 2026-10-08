@@ -2,8 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:famility/data/database/app_database.dart' as db;
 import 'package:famility/data/repositories/drift_relationship_event_repository.dart';
-import 'package:famility/domain/entities/relationship_event.dart'
-    as domain;
+import 'package:famility/domain/entities/relationship_event.dart' as domain;
 import 'package:famility/domain/enums/confidence.dart';
 import 'package:famility/domain/enums/date_precision.dart';
 import 'package:famility/domain/enums/date_qualifier.dart';
@@ -32,11 +31,7 @@ void main() {
       id: 'event-1',
       relationshipId: 'partner-rel-1',
       type: RelationshipEventType.married,
-      date: const FamilyDate.day(
-        2020,
-        5,
-        15,
-      ),
+      date: const FamilyDate.day(2020, 5, 15),
       confidence: Confidence.confirmed,
       notes: 'Wedding ceremony',
       createdAt: now,
@@ -49,14 +44,8 @@ void main() {
 
     expect(result, event);
     expect(result?.relationshipId, 'partner-rel-1');
-    expect(
-      result?.type,
-      RelationshipEventType.married,
-    );
-    expect(
-      result?.date,
-      const FamilyDate.day(2020, 5, 15),
-    );
+    expect(result?.type, RelationshipEventType.married);
+    expect(result?.date, const FamilyDate.day(2020, 5, 15));
     expect(result?.confidence, Confidence.confirmed);
     expect(result?.notes, 'Wedding ceremony');
   });
@@ -98,18 +87,13 @@ void main() {
     await repository.save(event2);
     await repository.save(event3);
 
-    final results = await repository.getForRelationship(
-      'partner-rel-2',
-    );
+    final results = await repository.getForRelationship('partner-rel-2');
 
     expect(results.length, 2);
 
     expect(
       results.map((item) => item.id),
-      containsAll(<String>[
-        'event-2',
-        'event-3',
-      ]),
+      containsAll(<String>['event-2', 'event-3']),
     );
   });
 
@@ -189,17 +173,11 @@ void main() {
       id: original.id,
       relationshipId: original.relationshipId,
       type: RelationshipEventType.married,
-      date: const FamilyDate.day(
-        2020,
-        4,
-        12,
-      ),
+      date: const FamilyDate.day(2020, 4, 12),
       confidence: Confidence.confirmed,
       notes: 'Confirmed wedding date',
       createdAt: original.createdAt,
-      updatedAt: now.add(
-        const Duration(minutes: 5),
-      ),
+      updatedAt: now.add(const Duration(minutes: 5)),
     );
 
     await repository.save(updated);
@@ -208,10 +186,7 @@ void main() {
 
     expect(result, isNotNull);
     expect(result!.type, RelationshipEventType.married);
-    expect(
-      result.date,
-      const FamilyDate.day(2020, 4, 12),
-    );
+    expect(result.date, const FamilyDate.day(2020, 4, 12));
     expect(result.confidence, Confidence.confirmed);
     expect(result.notes, 'Confirmed wedding date');
     expect(result.updatedAt, updated.updatedAt);
@@ -231,21 +206,13 @@ void main() {
 
     await repository.save(event);
 
-    expect(
-      await repository.getById('event-8'),
-      isNotNull,
-    );
+    expect(await repository.getById('event-8'), isNotNull);
 
     await repository.delete('event-8');
 
-    expect(
-      await repository.getById('event-8'),
-      isNull,
-    );
+    expect(await repository.getById('event-8'), isNull);
 
-    final results = await repository.getForRelationship(
-      'partner-rel-7',
-    );
+    final results = await repository.getForRelationship('partner-rel-7');
 
     expect(results, isEmpty);
   });

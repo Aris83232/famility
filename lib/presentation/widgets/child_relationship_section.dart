@@ -11,10 +11,7 @@ import '../dialogs/edit_parent_dialog.dart';
 class ChildRelationshipSection extends ConsumerStatefulWidget {
   final Person parent;
 
-  const ChildRelationshipSection({
-    super.key,
-    required this.parent,
-  });
+  const ChildRelationshipSection({super.key, required this.parent});
 
   @override
   ConsumerState<ChildRelationshipSection> createState() =>
@@ -39,19 +36,16 @@ class _ChildRelationshipSectionState
 
   Future<void> _addChild() async {
     try {
-      final people = await ref.read(getPeopleProvider).execute(
-            widget.parent.familyId,
-          );
+      final people = await ref
+          .read(getPeopleProvider)
+          .execute(widget.parent.familyId);
 
       if (!mounted) return;
 
       final result = await showDialog<bool>(
         context: context,
         builder: (context) {
-          return AddChildDialog(
-            parent: widget.parent,
-            people: people,
-          );
+          return AddChildDialog(parent: widget.parent, people: people);
         },
       );
 
@@ -61,19 +55,15 @@ class _ChildRelationshipSectionState
         setState(_loadRelationships);
 
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Child added successfully.'),
-          ),
+          const SnackBar(content: Text('Child added successfully.')),
         );
       }
     } catch (error) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Unable to load people: $error'),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Unable to load people: $error')));
     }
   }
 
@@ -148,28 +138,20 @@ class _ChildRelationshipSectionState
     if (!mounted || confirmed != true) return;
 
     try {
-      await ref
-          .read(deleteParentRelationshipProvider)
-          .execute(relationship.id);
+      await ref.read(deleteParentRelationshipProvider).execute(relationship.id);
 
       if (!mounted) return;
 
       setState(_loadRelationships);
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Parent relationship deleted.'),
-        ),
+        const SnackBar(content: Text('Parent relationship deleted.')),
       );
     } catch (error) {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Unable to delete parent relationship: $error',
-          ),
-        ),
+        SnackBar(content: Text('Unable to delete parent relationship: $error')),
       );
     }
   }
@@ -208,8 +190,7 @@ class _ChildRelationshipSectionState
         final relationships = snapshot.data ?? [];
 
         final children = relationships.where(
-          (relationship) =>
-              relationship.parentId == widget.parent.id,
+          (relationship) => relationship.parentId == widget.parent.id,
         );
 
         return Column(
@@ -218,80 +199,66 @@ class _ChildRelationshipSectionState
             if (children.isEmpty)
               const Text('No children connected yet.')
             else
-              ...children.map(
-                (relationship) {
-                  return FutureBuilder<Person?>(
-                    future: _getPerson(relationship.childId),
-                    builder: (context, personSnapshot) {
-                      if (personSnapshot.connectionState ==
-                          ConnectionState.waiting) {
-                        return const ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: CircleAvatar(
-                            child: Icon(Icons.person),
-                          ),
-                          title: Text('Loading...'),
-                        );
-                      }
+              ...children.map((relationship) {
+                return FutureBuilder<Person?>(
+                  future: _getPerson(relationship.childId),
+                  builder: (context, personSnapshot) {
+                    if (personSnapshot.connectionState ==
+                        ConnectionState.waiting) {
+                      return const ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: CircleAvatar(child: Icon(Icons.person)),
+                        title: Text('Loading...'),
+                      );
+                    }
 
-                      final child = personSnapshot.data;
+                    final child = personSnapshot.data;
 
-                      if (child == null) {
-                        return ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: const CircleAvatar(
-                            child: Icon(Icons.person_off_outlined),
-                          ),
-                          title: const Text('Unknown child'),
-                          subtitle: Text(
-                            _relationshipTypeLabel(relationship),
-                          ),
-                        );
-                      }
-
+                    if (child == null) {
                       return ListTile(
                         contentPadding: EdgeInsets.zero,
-                        leading: CircleAvatar(
-                          child: Text(
-                            child.name.isNotEmpty
-                                ? child.name[0].toUpperCase()
-                                : '?',
-                          ),
+                        leading: const CircleAvatar(
+                          child: Icon(Icons.person_off_outlined),
                         ),
-                        title: Text(child.name),
-                        subtitle: Text(
-                          _relationshipTypeLabel(relationship),
-                        ),
-                        trailing: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            IconButton(
-                              tooltip: 'Edit relationship',
-                              onPressed: () {
-                                _editRelationship(
-                                  relationship,
-                                  child,
-                                );
-                              },
-                              icon: const Icon(Icons.edit_outlined),
-                            ),
-                            IconButton(
-                              tooltip: 'Delete relationship',
-                              onPressed: () {
-                                _deleteRelationship(
-                                  relationship,
-                                  child,
-                                );
-                              },
-                              icon: const Icon(Icons.delete_outline),
-                            ),
-                          ],
-                        ),
+                        title: const Text('Unknown child'),
+                        subtitle: Text(_relationshipTypeLabel(relationship)),
                       );
-                    },
-                  );
-                },
-              ),
+                    }
+
+                    return ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: CircleAvatar(
+                        child: Text(
+                          child.name.isNotEmpty
+                              ? child.name[0].toUpperCase()
+                              : '?',
+                        ),
+                      ),
+                      title: Text(child.name),
+                      subtitle: Text(_relationshipTypeLabel(relationship)),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            tooltip: 'Edit relationship',
+                            onPressed: () {
+                              _editRelationship(relationship, child);
+                            },
+                            icon: const Icon(Icons.edit_outlined),
+                          ),
+                          IconButton(
+                            tooltip: 'Delete relationship',
+                            onPressed: () {
+                              _deleteRelationship(relationship, child);
+                            },
+                            icon: const Icon(Icons.delete_outline),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                );
+              }),
             const SizedBox(height: 12),
             OutlinedButton.icon(
               onPressed: _addChild,

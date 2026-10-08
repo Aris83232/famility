@@ -2,8 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:famility/data/database/app_database.dart' as db;
 import 'package:famility/data/repositories/drift_parent_relationship_repository.dart';
-import 'package:famility/domain/entities/parent_relationship.dart'
-    as domain;
+import 'package:famility/domain/entities/parent_relationship.dart' as domain;
 import 'package:famility/domain/enums/confidence.dart';
 import 'package:famility/domain/enums/parent_relationship_type.dart';
 import 'package:famility/domain/enums/parent_role.dart';
@@ -45,10 +44,7 @@ void main() {
     expect(result, relationship);
     expect(result?.parentId, 'parent-1');
     expect(result?.childId, 'child-1');
-    expect(
-      result?.type,
-      ParentRelationshipType.biological,
-    );
+    expect(result?.type, ParentRelationshipType.biological);
     expect(result?.role, ParentRole.father);
   });
 
@@ -95,17 +91,13 @@ void main() {
     await repository.save(relationship2);
     await repository.save(relationship3);
 
-    final results =
-        await repository.getByFamilyId('family-2');
+    final results = await repository.getByFamilyId('family-2');
 
     expect(results.length, 2);
 
     expect(
       results.map((item) => item.id),
-      containsAll(<String>[
-        'parent-rel-2',
-        'parent-rel-3',
-      ]),
+      containsAll(<String>['parent-rel-2', 'parent-rel-3']),
     );
   });
 
@@ -139,14 +131,12 @@ void main() {
     await repository.save(parentRelationship);
     await repository.save(otherRelationship);
 
-    final asParent =
-        await repository.getForPerson('parent-10');
+    final asParent = await repository.getForPerson('parent-10');
 
     expect(asParent.length, 1);
     expect(asParent.first.id, 'parent-rel-5');
 
-    final asChild =
-        await repository.getForPerson('child-10');
+    final asChild = await repository.getForPerson('child-10');
 
     expect(asChild.length, 1);
     expect(asChild.first.id, 'parent-rel-5');
@@ -170,21 +160,14 @@ void main() {
     await repository.save(relationship);
     await repository.softDelete('parent-rel-7');
 
-    expect(
-      await repository.getById('parent-rel-7'),
-      isNull,
-    );
+    expect(await repository.getById('parent-rel-7'), isNull);
 
     expect(
-      await repository.getById(
-        'parent-rel-7',
-        includeDeleted: true,
-      ),
+      await repository.getById('parent-rel-7', includeDeleted: true),
       isNotNull,
     );
 
-    final active =
-        await repository.getByFamilyId('family-5');
+    final active = await repository.getByFamilyId('family-5');
 
     expect(active, isEmpty);
 
@@ -214,22 +197,15 @@ void main() {
     await repository.save(relationship);
     await repository.softDelete('parent-rel-8');
 
-    expect(
-      await repository.getById('parent-rel-8'),
-      isNull,
-    );
+    expect(await repository.getById('parent-rel-8'), isNull);
 
     await repository.restore('parent-rel-8');
 
-    final restored =
-        await repository.getById('parent-rel-8');
+    final restored = await repository.getById('parent-rel-8');
 
     expect(restored, isNotNull);
     expect(restored!.deletedAt, isNull);
-    expect(
-      restored.type,
-      ParentRelationshipType.step,
-    );
+    expect(restored.type, ParentRelationshipType.step);
   });
 
   test('updates an existing relationship', () async {
@@ -258,27 +234,15 @@ void main() {
       role: original.role,
       confidence: Confidence.confirmed,
       createdAt: original.createdAt,
-      updatedAt: now.add(
-        const Duration(minutes: 5),
-      ),
+      updatedAt: now.add(const Duration(minutes: 5)),
     );
 
     await repository.save(updated);
 
-    final result =
-        await repository.getById('parent-rel-9');
+    final result = await repository.getById('parent-rel-9');
 
-    expect(
-      result?.type,
-      ParentRelationshipType.adoptive,
-    );
-    expect(
-      result?.confidence,
-      Confidence.confirmed,
-    );
-    expect(
-      result?.updatedAt,
-      updated.updatedAt,
-    );
+    expect(result?.type, ParentRelationshipType.adoptive);
+    expect(result?.confidence, Confidence.confirmed);
+    expect(result?.updatedAt, updated.updatedAt);
   });
 }

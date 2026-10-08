@@ -58,10 +58,7 @@ void main() {
       expect(path, isNotNull);
       expect(path!.length, 2);
 
-      expect(
-        path.personIds,
-        ['child', 'father', 'grandfather'],
-      );
+      expect(path.personIds, ['child', 'father', 'grandfather']);
 
       expect(
         path.steps.every(
@@ -83,15 +80,10 @@ void main() {
       expect(path, isNotNull);
       expect(path!.length, 2);
 
-      expect(
-        path.personIds,
-        ['grandfather', 'father', 'child'],
-      );
+      expect(path.personIds, ['grandfather', 'father', 'child']);
 
       expect(
-        path.steps.every(
-          (step) => step.type == RelationshipPathStepType.child,
-        ),
+        path.steps.every((step) => step.type == RelationshipPathStepType.child),
         isTrue,
       );
     });
@@ -122,15 +114,9 @@ void main() {
       expect(path, isNotNull);
       expect(path!.length, 1);
 
-      expect(
-        path.personIds,
-        ['mother', 'child'],
-      );
+      expect(path.personIds, ['mother', 'child']);
 
-      expect(
-        path.steps.first.type,
-        RelationshipPathStepType.child,
-      );
+      expect(path.steps.first.type, RelationshipPathStepType.child);
     });
 
     test('returns a zero-step path for the same person', () {
@@ -183,21 +169,13 @@ void main() {
 
       expect(paths.length, 2);
 
-      expect(
-        paths.every((path) => path.length == 2),
-        isTrue,
-      );
+      expect(paths.every((path) => path.length == 2), isTrue);
 
-      final personPaths = paths.map(
-        (path) => path.personIds.join('>'),
-      );
+      final personPaths = paths.map((path) => path.personIds.join('>'));
 
       expect(
         personPaths,
-        containsAll([
-          'start>middle1>end',
-          'start>middle2>end',
-        ]),
+        containsAll(['start>middle1>end', 'start>middle2>end']),
       );
     });
 
@@ -237,10 +215,7 @@ void main() {
       );
 
       for (final path in paths) {
-        expect(
-          path.personIds.length,
-          equals(path.personIds.toSet().length),
-        );
+        expect(path.personIds.length, equals(path.personIds.toSet().length));
       }
     });
 
@@ -272,28 +247,12 @@ FamilyGraph buildBasicGraph() {
       person(id: 'child'),
     ],
     parentRelationships: [
-      parentRelationship(
-        id: 'r1',
-        parentId: 'grandfather',
-        childId: 'father',
-      ),
-      parentRelationship(
-        id: 'r2',
-        parentId: 'father',
-        childId: 'child',
-      ),
-      parentRelationship(
-        id: 'r3',
-        parentId: 'mother',
-        childId: 'child',
-      ),
+      parentRelationship(id: 'r1', parentId: 'grandfather', childId: 'father'),
+      parentRelationship(id: 'r2', parentId: 'father', childId: 'child'),
+      parentRelationship(id: 'r3', parentId: 'mother', childId: 'child'),
     ],
     partnerRelationships: [
-      partnerRelationship(
-        id: 'r4',
-        personAId: 'father',
-        personBId: 'mother',
-      ),
+      partnerRelationship(id: 'r4', personAId: 'father', personBId: 'mother'),
     ],
   );
 }
@@ -307,11 +266,7 @@ FamilyGraph buildDisconnectedGraph() {
       person(id: 'stranger'),
     ],
     parentRelationships: [
-      parentRelationship(
-        id: 'r1',
-        parentId: 'father',
-        childId: 'child',
-      ),
+      parentRelationship(id: 'r1', parentId: 'father', childId: 'child'),
     ],
     partnerRelationships: const [],
   );
@@ -327,26 +282,10 @@ FamilyGraph buildMultiplePathGraph() {
       person(id: 'end'),
     ],
     parentRelationships: [
-      parentRelationship(
-        id: 'r1',
-        parentId: 'middle1',
-        childId: 'start',
-      ),
-      parentRelationship(
-        id: 'r2',
-        parentId: 'middle2',
-        childId: 'start',
-      ),
-      parentRelationship(
-        id: 'r3',
-        parentId: 'middle1',
-        childId: 'end',
-      ),
-      parentRelationship(
-        id: 'r4',
-        parentId: 'middle2',
-        childId: 'end',
-      ),
+      parentRelationship(id: 'r1', parentId: 'middle1', childId: 'start'),
+      parentRelationship(id: 'r2', parentId: 'middle2', childId: 'start'),
+      parentRelationship(id: 'r3', parentId: 'middle1', childId: 'end'),
+      parentRelationship(id: 'r4', parentId: 'middle2', childId: 'end'),
     ],
     partnerRelationships: const [],
   );
@@ -371,18 +310,10 @@ FamilyGraph buildAdoptionGraph() {
   );
 }
 
-Person person({
-  required String id,
-  String familyId = 'family-1',
-}) {
+Person person({required String id, String familyId = 'family-1'}) {
   final now = DateTime(2026, 1, 1);
 
-  return Person(
-    id: id,
-    familyId: familyId,
-    createdAt: now,
-    updatedAt: now,
-  );
+  return Person(id: id, familyId: familyId, createdAt: now, updatedAt: now);
 }
 
 ParentRelationship parentRelationship({

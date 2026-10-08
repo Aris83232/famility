@@ -19,14 +19,11 @@ class AddPartnerDialog extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<AddPartnerDialog> createState() =>
-      _AddPartnerDialogState();
+  ConsumerState<AddPartnerDialog> createState() => _AddPartnerDialogState();
 }
 
-class _AddPartnerDialogState
-    extends ConsumerState<AddPartnerDialog> {
-  PartnerRelationshipType _type =
-      PartnerRelationshipType.marriage;
+class _AddPartnerDialogState extends ConsumerState<AddPartnerDialog> {
+  PartnerRelationshipType _type = PartnerRelationshipType.marriage;
 
   Confidence _confidence = Confidence.unknown;
 
@@ -85,8 +82,7 @@ class _AddPartnerDialogState
     );
 
     try {
-      final command =
-          ref.read(createPartnerRelationshipProvider);
+      final command = ref.read(createPartnerRelationshipProvider);
 
       final result = await command.execute(relationship);
 
@@ -118,17 +114,12 @@ class _AddPartnerDialogState
   }
 
   void _showError(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-      ),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   void _showValidationErrors(List<dynamic> errors) {
-    final message = errors
-        .map((error) => error.message)
-        .join('\n');
+    final message = errors.map((error) => error.message).join('\n');
 
     showDialog<void>(
       context: context,
@@ -158,13 +149,11 @@ class _AddPartnerDialogState
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment:
-                CrossAxisAlignment.stretch,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
                 'Add a partner for ${widget.person.name}.',
-                style:
-                    Theme.of(context).textTheme.bodyMedium,
+                style: Theme.of(context).textTheme.bodyMedium,
               ),
               const SizedBox(height: 20),
               PersonSelector(
@@ -172,8 +161,7 @@ class _AddPartnerDialogState
                 excludePersonId: widget.person.id,
                 label: 'Partner',
                 hint: 'Select partner',
-                selectedPersonId:
-                    _selectedPartner?.id,
+                selectedPersonId: _selectedPartner?.id,
                 onChanged: (person) {
                   setState(() {
                     _selectedPartner = person;
@@ -181,26 +169,18 @@ class _AddPartnerDialogState
                 },
               ),
               const SizedBox(height: 16),
-              DropdownButtonFormField<
-                  PartnerRelationshipType>(
+              DropdownButtonFormField<PartnerRelationshipType>(
                 initialValue: _type,
-                decoration:
-                    const InputDecoration(
+                decoration: const InputDecoration(
                   labelText: 'Relationship type',
                   border: OutlineInputBorder(),
                 ),
-                items:
-                    PartnerRelationshipType.values.map(
-                  (type) {
-                    return DropdownMenuItem<
-                        PartnerRelationshipType>(
-                      value: type,
-                      child: Text(
-                        _typeLabel(type),
-                      ),
-                    );
-                  },
-                ).toList(),
+                items: PartnerRelationshipType.values.map((type) {
+                  return DropdownMenuItem<PartnerRelationshipType>(
+                    value: type,
+                    child: Text(_typeLabel(type)),
+                  );
+                }).toList(),
                 onChanged: _saving
                     ? null
                     : (value) {
@@ -216,23 +196,16 @@ class _AddPartnerDialogState
               const SizedBox(height: 16),
               DropdownButtonFormField<Confidence>(
                 initialValue: _confidence,
-                decoration:
-                    const InputDecoration(
+                decoration: const InputDecoration(
                   labelText: 'Confidence',
                   border: OutlineInputBorder(),
                 ),
-                items: Confidence.values.map(
-                  (confidence) {
-                    return DropdownMenuItem<Confidence>(
-                      value: confidence,
-                      child: Text(
-                        _confidenceLabel(
-                          confidence,
-                        ),
-                      ),
-                    );
-                  },
-                ).toList(),
+                items: Confidence.values.map((confidence) {
+                  return DropdownMenuItem<Confidence>(
+                    value: confidence,
+                    child: Text(_confidenceLabel(confidence)),
+                  );
+                }).toList(),
                 onChanged: _saving
                     ? null
                     : (value) {
@@ -264,15 +237,10 @@ class _AddPartnerDialogState
               ? const SizedBox(
                   width: 18,
                   height: 18,
-                  child:
-                      CircularProgressIndicator(
-                    strokeWidth: 2,
-                  ),
+                  child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.favorite),
-          label: Text(
-            _saving ? 'Adding...' : 'Add Partner',
-          ),
+          label: Text(_saving ? 'Adding...' : 'Add Partner'),
         ),
       ],
     );

@@ -2,8 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:famility/data/database/app_database.dart' as db;
 import 'package:famility/data/repositories/drift_partner_relationship_repository.dart';
-import 'package:famility/domain/entities/partner_relationship.dart'
-    as domain;
+import 'package:famility/domain/entities/partner_relationship.dart' as domain;
 import 'package:famility/domain/enums/confidence.dart';
 import 'package:famility/domain/enums/partner_relationship_type.dart';
 
@@ -38,16 +37,12 @@ void main() {
 
     await repository.save(relationship);
 
-    final result =
-        await repository.getById('partner-rel-1');
+    final result = await repository.getById('partner-rel-1');
 
     expect(result, relationship);
     expect(result?.personAId, 'person-1');
     expect(result?.personBId, 'person-2');
-    expect(
-      result?.type,
-      PartnerRelationshipType.marriage,
-    );
+    expect(result?.type, PartnerRelationshipType.marriage);
   });
 
   test('retrieves relationships by family', () async {
@@ -90,17 +85,13 @@ void main() {
     await repository.save(relationship2);
     await repository.save(relationship3);
 
-    final results =
-        await repository.getByFamilyId('family-2');
+    final results = await repository.getByFamilyId('family-2');
 
     expect(results.length, 2);
 
     expect(
       results.map((item) => item.id),
-      containsAll(<String>[
-        'partner-rel-2',
-        'partner-rel-3',
-      ]),
+      containsAll(<String>['partner-rel-2', 'partner-rel-3']),
     );
   });
 
@@ -144,17 +135,13 @@ void main() {
     await repository.save(relationship2);
     await repository.save(unrelated);
 
-    final results =
-        await repository.getForPerson('person-10');
+    final results = await repository.getForPerson('person-10');
 
     expect(results.length, 2);
 
     expect(
       results.map((item) => item.id),
-      containsAll(<String>[
-        'partner-rel-5',
-        'partner-rel-6',
-      ]),
+      containsAll(<String>['partner-rel-5', 'partner-rel-6']),
     );
   });
 
@@ -175,26 +162,18 @@ void main() {
     await repository.save(relationship);
     await repository.softDelete('partner-rel-8');
 
-    expect(
-      await repository.getById('partner-rel-8'),
-      isNull,
-    );
+    expect(await repository.getById('partner-rel-8'), isNull);
 
     expect(
-      await repository.getById(
-        'partner-rel-8',
-        includeDeleted: true,
-      ),
+      await repository.getById('partner-rel-8', includeDeleted: true),
       isNotNull,
     );
 
-    final active =
-        await repository.getByFamilyId('family-5');
+    final active = await repository.getByFamilyId('family-5');
 
     expect(active, isEmpty);
 
-    final all =
-        await repository.getByFamilyId(
+    final all = await repository.getByFamilyId(
       'family-5',
       includeDeleted: true,
     );
@@ -219,22 +198,15 @@ void main() {
     await repository.save(relationship);
     await repository.softDelete('partner-rel-9');
 
-    expect(
-      await repository.getById('partner-rel-9'),
-      isNull,
-    );
+    expect(await repository.getById('partner-rel-9'), isNull);
 
     await repository.restore('partner-rel-9');
 
-    final restored =
-        await repository.getById('partner-rel-9');
+    final restored = await repository.getById('partner-rel-9');
 
     expect(restored, isNotNull);
     expect(restored!.deletedAt, isNull);
-    expect(
-      restored.type,
-      PartnerRelationshipType.partnership,
-    );
+    expect(restored.type, PartnerRelationshipType.partnership);
   });
 
   test('updates an existing relationship', () async {
@@ -261,27 +233,15 @@ void main() {
       type: PartnerRelationshipType.marriage,
       confidence: Confidence.confirmed,
       createdAt: original.createdAt,
-      updatedAt: now.add(
-        const Duration(minutes: 5),
-      ),
+      updatedAt: now.add(const Duration(minutes: 5)),
     );
 
     await repository.save(updated);
 
-    final result =
-        await repository.getById('partner-rel-10');
+    final result = await repository.getById('partner-rel-10');
 
-    expect(
-      result?.type,
-      PartnerRelationshipType.marriage,
-    );
-    expect(
-      result?.confidence,
-      Confidence.confirmed,
-    );
-    expect(
-      result?.updatedAt,
-      updated.updatedAt,
-    );
+    expect(result?.type, PartnerRelationshipType.marriage);
+    expect(result?.confidence, Confidence.confirmed);
+    expect(result?.updatedAt, updated.updatedAt);
   });
 }

@@ -40,11 +40,7 @@ void main() {
     final person = createTestPerson(
       firstName: 'Aris',
       lastName: 'Pathan',
-      birthDate: const FamilyDate.day(
-        2000,
-        5,
-        10,
-      ),
+      birthDate: const FamilyDate.day(2000, 5, 10),
     );
 
     final result = validator.validate(person);
@@ -54,18 +50,13 @@ void main() {
   });
 
   test('rejects a person without a family', () {
-    final person = createTestPerson(
-      familyId: '',
-      firstName: 'Aris',
-    );
+    final person = createTestPerson(familyId: '', firstName: 'Aris');
 
     final result = validator.validate(person);
 
     expect(result.isValid, isFalse);
     expect(
-      result.errors.any(
-        (error) => error.code == 'family_id_required',
-      ),
+      result.errors.any((error) => error.code == 'family_id_required'),
       isTrue,
     );
   });
@@ -98,25 +89,15 @@ void main() {
   test('rejects death date before birth date', () {
     final person = createTestPerson(
       firstName: 'Aris',
-      birthDate: const FamilyDate.day(
-        2000,
-        5,
-        10,
-      ),
-      deathDate: const FamilyDate.day(
-        1999,
-        5,
-        10,
-      ),
+      birthDate: const FamilyDate.day(2000, 5, 10),
+      deathDate: const FamilyDate.day(1999, 5, 10),
     );
 
     final result = validator.validate(person);
 
     expect(result.isValid, isFalse);
     expect(
-      result.errors.any(
-        (error) => error.code == 'death_before_birth',
-      ),
+      result.errors.any((error) => error.code == 'death_before_birth'),
       isTrue,
     );
   });
@@ -128,18 +109,14 @@ void main() {
         2000,
         qualifier: DateQualifier.approximate,
       ),
-      deathDate: const FamilyDate.year(
-        2000,
-      ),
+      deathDate: const FamilyDate.year(2000),
     );
 
     final result = validator.validate(person);
 
     expect(result.isValid, isTrue);
     expect(
-      result.errors.where(
-        (error) => error.code == 'death_before_birth',
-      ),
+      result.errors.where((error) => error.code == 'death_before_birth'),
       isEmpty,
     );
   });
@@ -154,9 +131,7 @@ void main() {
 
     expect(result.isValid, isTrue);
     expect(
-      result.warnings.any(
-        (warning) => warning.code == 'death_without_birth',
-      ),
+      result.warnings.any((warning) => warning.code == 'death_without_birth'),
       isTrue,
     );
   });

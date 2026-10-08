@@ -1,11 +1,6 @@
 import 'relationship_path.dart';
 
-enum RelationshipResultType {
-  direct,
-  conventional,
-  complex,
-  unrelated,
-}
+enum RelationshipResultType { direct, conventional, complex, unrelated }
 
 class RelationshipResult {
   final String personAId;
@@ -57,10 +52,7 @@ class RelationshipResult {
   }
 
   List<RelationshipPath> get allPaths {
-    return [
-      ?primaryPath,
-      ...additionalPaths,
-    ];
+    return [?primaryPath, ...additionalPaths];
   }
 
   @override
@@ -76,13 +68,13 @@ class RelationshipResult {
 
   @override
   int get hashCode => Object.hash(
-        personAId,
-        personBId,
-        type,
-        relationshipName,
-        primaryPath,
-        Object.hashAll(additionalPaths),
-      );
+    personAId,
+    personBId,
+    type,
+    relationshipName,
+    primaryPath,
+    Object.hashAll(additionalPaths),
+  );
 
   static bool _listEquals<T>(List<T> first, List<T> second) {
     if (first.length != second.length) {

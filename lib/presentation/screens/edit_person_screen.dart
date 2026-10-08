@@ -10,14 +10,10 @@ import '../widgets/family_date_editor.dart';
 class EditPersonScreen extends ConsumerStatefulWidget {
   final String personId;
 
-  const EditPersonScreen({
-    super.key,
-    required this.personId,
-  });
+  const EditPersonScreen({super.key, required this.personId});
 
   @override
-  ConsumerState<EditPersonScreen> createState() =>
-      _EditPersonScreenState();
+  ConsumerState<EditPersonScreen> createState() => _EditPersonScreenState();
 }
 
 class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
@@ -61,9 +57,7 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
 
   Future<void> _loadPerson() async {
     try {
-      final person = await ref.read(getPersonProvider).execute(
-            widget.personId,
-          );
+      final person = await ref.read(getPersonProvider).execute(widget.personId);
 
       if (!mounted) return;
 
@@ -98,11 +92,9 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
         _isLoading = false;
       });
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Unable to load person: $error'),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Unable to load person: $error')));
     }
   }
 
@@ -170,15 +162,10 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
       if (!mounted) return;
 
       if (!result.isValid) {
-        final message = result.errors
-            .map((error) => error.message)
-            .join('\n');
+        final message = result.errors.map((error) => error.message).join('\n');
 
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(message),
-          ),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(message)));
 
         return;
       }
@@ -187,11 +174,9 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
     } catch (error) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Unable to save changes: $error'),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Unable to save changes: $error')));
     } finally {
       if (mounted) {
         setState(() {
@@ -220,30 +205,20 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
   Widget build(BuildContext context) {
     if (_isLoading) {
       return Scaffold(
-        appBar: AppBar(
-          title: const Text('Edit Person'),
-        ),
-        body: const Center(
-          child: CircularProgressIndicator(),
-        ),
+        appBar: AppBar(title: const Text('Edit Person')),
+        body: const Center(child: CircularProgressIndicator()),
       );
     }
 
     if (_person == null) {
       return Scaffold(
-        appBar: AppBar(
-          title: const Text('Edit Person'),
-        ),
-        body: const Center(
-          child: Text('Person not found.'),
-        ),
+        appBar: AppBar(title: const Text('Edit Person')),
+        body: const Center(child: Text('Person not found.')),
       );
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Edit Person'),
-      ),
+      appBar: AppBar(title: const Text('Edit Person')),
       body: Form(
         key: _formKey,
         child: ListView(
@@ -313,10 +288,7 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
 
             const SizedBox(height: 32),
 
-            Text(
-              'Birth',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
+            Text('Birth', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 12),
 
             FamilyDateEditor(
@@ -342,10 +314,7 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
 
             const SizedBox(height: 32),
 
-            Text(
-              'Death',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
+            Text('Death', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 12),
 
             FamilyDateEditor(
@@ -413,14 +382,10 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
                     ? const SizedBox(
                         width: 18,
                         height: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                        ),
+                        child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.save),
-                label: Text(
-                  _isSaving ? 'Saving...' : 'Save Changes',
-                ),
+                label: Text(_isSaving ? 'Saving...' : 'Save Changes'),
               ),
             ),
 

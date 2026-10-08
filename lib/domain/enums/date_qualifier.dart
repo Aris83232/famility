@@ -1,7 +1,1 @@
-enum DateQualifier {
-  exact,
-  approximate,
-  before,
-  after,
-  unknown,
-}
+enum DateQualifier { exact, approximate, before, after, unknown }

@@ -21,39 +21,22 @@ void main() {
   group('Parent relationship validation', () {
     test('rejects self-parent relationship', () {
       final result = validator.validateParentRelationship(
-        proposed: parentRelationship(
-          id: 'r1',
-          parentId: 'p1',
-          childId: 'p1',
-        ),
+        proposed: parentRelationship(id: 'r1', parentId: 'p1', childId: 'p1'),
         people: people,
         parentRelationships: const [],
       );
 
       expect(result.isValid, isFalse);
-      expect(
-        result.errors.any(
-          (error) => error.code == 'self_parent',
-        ),
-        isTrue,
-      );
+      expect(result.errors.any((error) => error.code == 'self_parent'), isTrue);
     });
 
     test('rejects duplicate parent relationship', () {
       final existing = [
-        parentRelationship(
-          id: 'r1',
-          parentId: 'p1',
-          childId: 'p2',
-        ),
+        parentRelationship(id: 'r1', parentId: 'p1', childId: 'p2'),
       ];
 
       final result = validator.validateParentRelationship(
-        proposed: parentRelationship(
-          id: 'r2',
-          parentId: 'p1',
-          childId: 'p2',
-        ),
+        proposed: parentRelationship(id: 'r2', parentId: 'p1', childId: 'p2'),
         people: people,
         parentRelationships: existing,
       );
@@ -69,16 +52,8 @@ void main() {
 
     test('warns when adding a third biological parent', () {
       final existing = [
-        parentRelationship(
-          id: 'r1',
-          parentId: 'p1',
-          childId: 'p2',
-        ),
-        parentRelationship(
-          id: 'r2',
-          parentId: 'p3',
-          childId: 'p2',
-        ),
+        parentRelationship(id: 'r1', parentId: 'p1', childId: 'p2'),
+        parentRelationship(id: 'r2', parentId: 'p3', childId: 'p2'),
       ];
 
       final result = validator.validateParentRelationship(
@@ -119,42 +94,26 @@ void main() {
 
       expect(result.isValid, isFalse);
       expect(
-        result.errors.any(
-          (error) => error.code == 'family_mismatch',
-        ),
+        result.errors.any((error) => error.code == 'family_mismatch'),
         isTrue,
       );
     });
 
     test('rejects circular ancestry', () {
       final existing = [
-        parentRelationship(
-          id: 'r1',
-          parentId: 'p2',
-          childId: 'p3',
-        ),
-        parentRelationship(
-          id: 'r2',
-          parentId: 'p3',
-          childId: 'p1',
-        ),
+        parentRelationship(id: 'r1', parentId: 'p2', childId: 'p3'),
+        parentRelationship(id: 'r2', parentId: 'p3', childId: 'p1'),
       ];
 
       final result = validator.validateParentRelationship(
-        proposed: parentRelationship(
-          id: 'r3',
-          parentId: 'p1',
-          childId: 'p2',
-        ),
+        proposed: parentRelationship(id: 'r3', parentId: 'p1', childId: 'p2'),
         people: people,
         parentRelationships: existing,
       );
 
       expect(result.isValid, isFalse);
       expect(
-        result.errors.any(
-          (error) => error.code == 'parent_cycle',
-        ),
+        result.errors.any((error) => error.code == 'parent_cycle'),
         isTrue,
       );
     });
@@ -174,20 +133,14 @@ void main() {
 
       expect(result.isValid, isFalse);
       expect(
-        result.errors.any(
-          (error) => error.code == 'self_partner',
-        ),
+        result.errors.any((error) => error.code == 'self_partner'),
         isTrue,
       );
     });
 
     test('rejects duplicate partner relationship in reverse order', () {
       final existing = [
-        partnerRelationship(
-          id: 'r1',
-          personAId: 'p1',
-          personBId: 'p2',
-        ),
+        partnerRelationship(id: 'r1', personAId: 'p1', personBId: 'p2'),
       ];
 
       final result = validator.validatePartnerRelationship(

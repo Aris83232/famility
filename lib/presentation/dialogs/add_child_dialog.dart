@@ -13,11 +13,7 @@ class AddChildDialog extends ConsumerStatefulWidget {
   final Person parent;
   final List<Person> people;
 
-  const AddChildDialog({
-    super.key,
-    required this.parent,
-    required this.people,
-  });
+  const AddChildDialog({super.key, required this.parent, required this.people});
 
   @override
   ConsumerState<AddChildDialog> createState() => _AddChildDialogState();
@@ -120,11 +116,8 @@ class _AddChildDialogState extends ConsumerState<AddChildDialog> {
   }
 
   void _showError(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-      ),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   void _showValidationErrors(List<dynamic> errors) {
@@ -269,9 +262,7 @@ class _AddChildDialogState extends ConsumerState<AddChildDialog> {
               ? const SizedBox(
                   width: 18,
                   height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                  ),
+                  child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.child_care_outlined),
           label: Text(_saving ? 'Adding...' : 'Add Child'),

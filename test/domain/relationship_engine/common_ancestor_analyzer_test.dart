@@ -26,16 +26,13 @@ void main() {
       personBId: 'child-b',
     );
 
-    expect(
-      result,
-      [
-        const CommonAncestor(
-          personId: 'parent',
-          distanceFromA: 1,
-          distanceFromB: 1,
-        ),
-      ],
-    );
+    expect(result, [
+      const CommonAncestor(
+        personId: 'parent',
+        distanceFromA: 1,
+        distanceFromB: 1,
+      ),
+    ]);
   });
 
   test('finds a shared grandparent for first cousins', () {
@@ -343,10 +340,7 @@ FamilyGraph buildUnrelatedGraph() {
 
   return FamilyGraph(
     familyId: 'family',
-    people: [
-      person('person-a', now),
-      person('person-b', now),
-    ],
+    people: [person('person-a', now), person('person-b', now)],
     parentRelationships: const [],
     partnerRelationships: const [],
   );
@@ -357,10 +351,7 @@ FamilyGraph buildGenerationGraph(int generations) {
 
   final people = List.generate(
     generations + 1,
-    (index) => person(
-      'person-$index',
-      now,
-    ),
+    (index) => person('person-$index', now),
   );
 
   final relationships = List.generate(
@@ -381,10 +372,7 @@ FamilyGraph buildGenerationGraph(int generations) {
   );
 }
 
-Person person(
-  String id,
-  DateTime now,
-) {
+Person person(String id, DateTime now) {
   return Person(
     id: id,
     familyId: 'family',

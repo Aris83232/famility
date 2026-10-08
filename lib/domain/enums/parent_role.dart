@@ -1,5 +1,1 @@
-enum ParentRole {
-  mother,
-  father,
-  unspecified,
-}
+enum ParentRole { mother, father, unspecified }

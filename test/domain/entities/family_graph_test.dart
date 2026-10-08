@@ -52,10 +52,7 @@ void main() {
       final parents = graph.parentPeopleOf('p3');
 
       expect(parents.length, 2);
-      expect(
-        parents.map((person) => person.id),
-        containsAll(['p1', 'p2']),
-      );
+      expect(parents.map((person) => person.id), containsAll(['p1', 'p2']));
     });
 
     test('returns actual child people', () {
@@ -125,11 +122,7 @@ void main() {
           person(id: 'p2'),
         ],
         parentRelationships: [
-          parentRelationship(
-            id: 'invalid',
-            parentId: 'unknown',
-            childId: 'p2',
-          ),
+          parentRelationship(id: 'invalid', parentId: 'unknown', childId: 'p2'),
         ],
         partnerRelationships: const [],
       );
@@ -147,26 +140,15 @@ void main() {
         ],
         parentRelationships: const [],
         partnerRelationships: [
-          partnerRelationship(
-            id: 'r1',
-            personAId: 'p1',
-            personBId: 'p2',
-          ),
-          partnerRelationship(
-            id: 'r2',
-            personAId: 'p1',
-            personBId: 'p3',
-          ),
+          partnerRelationship(id: 'r1', personAId: 'p1', personBId: 'p2'),
+          partnerRelationship(id: 'r2', personAId: 'p1', personBId: 'p3'),
         ],
       );
 
       final partners = multiplePartners.partnerPeopleOf('p1');
 
       expect(partners.length, 2);
-      expect(
-        partners.map((person) => person.id),
-        containsAll(['p2', 'p3']),
-      );
+      expect(partners.map((person) => person.id), containsAll(['p2', 'p3']));
     });
   });
 }
@@ -182,16 +164,8 @@ FamilyGraph buildGraph() {
       person(id: 'deleted', deletedAt: DateTime(2026, 1, 2)),
     ],
     parentRelationships: [
-      parentRelationship(
-        id: 'r1',
-        parentId: 'p1',
-        childId: 'p3',
-      ),
-      parentRelationship(
-        id: 'r2',
-        parentId: 'p2',
-        childId: 'p3',
-      ),
+      parentRelationship(id: 'r1', parentId: 'p1', childId: 'p3'),
+      parentRelationship(id: 'r2', parentId: 'p2', childId: 'p3'),
       parentRelationship(
         id: 'deleted-parent',
         parentId: 'p1',
@@ -205,11 +179,7 @@ FamilyGraph buildGraph() {
       ),
     ],
     partnerRelationships: [
-      partnerRelationship(
-        id: 'r3',
-        personAId: 'p1',
-        personBId: 'p4',
-      ),
+      partnerRelationship(id: 'r3', personAId: 'p1', personBId: 'p4'),
       partnerRelationship(
         id: 'deleted-partner',
         personAId: 'p2',

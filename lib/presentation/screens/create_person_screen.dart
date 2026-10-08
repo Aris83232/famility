@@ -10,18 +10,13 @@ import '../widgets/family_date_editor.dart';
 class CreatePersonScreen extends ConsumerStatefulWidget {
   final String familyId;
 
-  const CreatePersonScreen({
-    super.key,
-    required this.familyId,
-  });
+  const CreatePersonScreen({super.key, required this.familyId});
 
   @override
-  ConsumerState<CreatePersonScreen> createState() =>
-      _CreatePersonScreenState();
+  ConsumerState<CreatePersonScreen> createState() => _CreatePersonScreenState();
 }
 
-class _CreatePersonScreenState
-    extends ConsumerState<CreatePersonScreen> {
+class _CreatePersonScreenState extends ConsumerState<CreatePersonScreen> {
   final _formKey = GlobalKey<FormState>();
 
   final _firstNameController = TextEditingController();
@@ -101,22 +96,15 @@ class _CreatePersonScreenState
     );
 
     try {
-      final result = await ref
-          .read(createPersonProvider)
-          .execute(person);
+      final result = await ref.read(createPersonProvider).execute(person);
 
       if (!mounted) return;
 
       if (!result.isValid) {
-        final message = result.errors
-            .map((error) => error.message)
-            .join('\n');
+        final message = result.errors.map((error) => error.message).join('\n');
 
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(message),
-          ),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(message)));
 
         return;
       }
@@ -126,9 +114,7 @@ class _CreatePersonScreenState
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Unable to create person: $error'),
-        ),
+        SnackBar(content: Text('Unable to create person: $error')),
       );
     } finally {
       if (mounted) {
@@ -157,9 +143,7 @@ class _CreatePersonScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Add Person'),
-      ),
+      appBar: AppBar(title: const Text('Add Person')),
       body: Form(
         key: _formKey,
         child: ListView(
@@ -229,10 +213,7 @@ class _CreatePersonScreenState
 
             const SizedBox(height: 32),
 
-            Text(
-              'Birth',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
+            Text('Birth', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 12),
 
             FamilyDateEditor(
@@ -258,10 +239,7 @@ class _CreatePersonScreenState
 
             const SizedBox(height: 32),
 
-            Text(
-              'Death',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
+            Text('Death', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 12),
 
             FamilyDateEditor(
@@ -329,14 +307,10 @@ class _CreatePersonScreenState
                     ? const SizedBox(
                         width: 18,
                         height: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                        ),
+                        child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.person_add),
-                label: Text(
-                  _isSaving ? 'Saving...' : 'Create Person',
-                ),
+                label: Text(_isSaving ? 'Saving...' : 'Create Person'),
               ),
             ),
 

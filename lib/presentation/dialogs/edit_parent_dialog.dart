@@ -21,12 +21,10 @@ class EditParentDialog extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<EditParentDialog> createState() =>
-      _EditParentDialogState();
+  ConsumerState<EditParentDialog> createState() => _EditParentDialogState();
 }
 
-class _EditParentDialogState
-    extends ConsumerState<EditParentDialog> {
+class _EditParentDialogState extends ConsumerState<EditParentDialog> {
   late ParentRelationshipType _type;
   late ParentRole _role;
   late Confidence _confidence;
@@ -91,8 +89,7 @@ class _EditParentDialogState
     );
 
     try {
-      final command =
-          ref.read(updateParentRelationshipProvider);
+      final command = ref.read(updateParentRelationshipProvider);
 
       final result = await command.execute(relationship);
 
@@ -119,32 +116,23 @@ class _EditParentDialogState
         _saving = false;
       });
 
-      _showError(
-        'Unable to update parent relationship: $error',
-      );
+      _showError('Unable to update parent relationship: $error');
     }
   }
 
   void _showError(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-      ),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   void _showValidationErrors(List<dynamic> errors) {
-    final message = errors
-        .map((error) => error.message)
-        .join('\n');
+    final message = errors.map((error) => error.message).join('\n');
 
     showDialog<void>(
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text(
-            'Cannot update relationship',
-          ),
+          title: const Text('Cannot update relationship'),
           content: Text(message),
           actions: [
             TextButton(
@@ -162,54 +150,40 @@ class _EditParentDialogState
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text(
-        'Edit Parent Relationship',
-      ),
+      title: const Text('Edit Parent Relationship'),
       content: SizedBox(
         width: 500,
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment:
-                CrossAxisAlignment.stretch,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const CircleAvatar(
-                  child: Icon(Icons.person),
-                ),
+                leading: const CircleAvatar(child: Icon(Icons.person)),
                 title: Text(widget.parent.name),
                 subtitle: const Text('Parent'),
               ),
               const Icon(Icons.arrow_downward),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const CircleAvatar(
-                  child: Icon(Icons.person),
-                ),
+                leading: const CircleAvatar(child: Icon(Icons.person)),
                 title: Text(widget.child.name),
                 subtitle: const Text('Child'),
               ),
               const SizedBox(height: 20),
-              DropdownButtonFormField<
-                  ParentRelationshipType>(
+              DropdownButtonFormField<ParentRelationshipType>(
                 initialValue: _type,
                 decoration: const InputDecoration(
                   labelText: 'Relationship type',
                   border: OutlineInputBorder(),
                 ),
-                items:
-                    ParentRelationshipType.values.map(
-                  (type) {
-                    return DropdownMenuItem<
-                        ParentRelationshipType>(
-                      value: type,
-                      child: Text(
-                        _typeLabel(type),
-                      ),
-                    );
-                  },
-                ).toList(),
+                items: ParentRelationshipType.values.map((type) {
+                  return DropdownMenuItem<ParentRelationshipType>(
+                    value: type,
+                    child: Text(_typeLabel(type)),
+                  );
+                }).toList(),
                 onChanged: _saving
                     ? null
                     : (value) {
@@ -229,16 +203,12 @@ class _EditParentDialogState
                   labelText: 'Parent role',
                   border: OutlineInputBorder(),
                 ),
-                items: ParentRole.values.map(
-                  (role) {
-                    return DropdownMenuItem<ParentRole>(
-                      value: role,
-                      child: Text(
-                        _roleLabel(role),
-                      ),
-                    );
-                  },
-                ).toList(),
+                items: ParentRole.values.map((role) {
+                  return DropdownMenuItem<ParentRole>(
+                    value: role,
+                    child: Text(_roleLabel(role)),
+                  );
+                }).toList(),
                 onChanged: _saving
                     ? null
                     : (value) {
@@ -258,16 +228,12 @@ class _EditParentDialogState
                   labelText: 'Confidence',
                   border: OutlineInputBorder(),
                 ),
-                items: Confidence.values.map(
-                  (confidence) {
-                    return DropdownMenuItem<Confidence>(
-                      value: confidence,
-                      child: Text(
-                        _confidenceLabel(confidence),
-                      ),
-                    );
-                  },
-                ).toList(),
+                items: Confidence.values.map((confidence) {
+                  return DropdownMenuItem<Confidence>(
+                    value: confidence,
+                    child: Text(_confidenceLabel(confidence)),
+                  );
+                }).toList(),
                 onChanged: _saving
                     ? null
                     : (value) {
@@ -299,14 +265,10 @@ class _EditParentDialogState
               ? const SizedBox(
                   width: 18,
                   height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                  ),
+                  child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.save),
-          label: Text(
-            _saving ? 'Saving...' : 'Save Changes',
-          ),
+          label: Text(_saving ? 'Saving...' : 'Save Changes'),
         ),
       ],
     );

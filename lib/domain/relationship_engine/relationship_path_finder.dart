@@ -89,10 +89,7 @@ class RelationshipPathFinder {
           continue;
         }
 
-        final newSteps = [
-          ...state.steps,
-          edge.step,
-        ];
+        final newSteps = [...state.steps, edge.step];
 
         if (edge.personId == endPersonId) {
           shortestDepth = newSteps.length;
@@ -112,10 +109,7 @@ class RelationshipPathFinder {
           continue;
         }
 
-        final newVisited = {
-          ...state.visited,
-          edge.personId,
-        };
+        final newVisited = {...state.visited, edge.personId};
 
         queue.add(
           _PathState(
@@ -130,10 +124,7 @@ class RelationshipPathFinder {
     return results;
   }
 
-  List<_GraphNeighbor> _neighbors(
-    FamilyGraph graph,
-    String personId,
-  ) {
+  List<_GraphNeighbor> _neighbors(FamilyGraph graph, String personId) {
     final neighbors = <_GraphNeighbor>[];
 
     // Current person -> parent.
@@ -204,8 +195,5 @@ class _GraphNeighbor {
   final String personId;
   final RelationshipPathStep step;
 
-  const _GraphNeighbor({
-    required this.personId,
-    required this.step,
-  });
+  const _GraphNeighbor({required this.personId, required this.step});
 }

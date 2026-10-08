@@ -3586,6 +3586,368 @@ class RelationshipEventsCompanion extends UpdateCompanion<RelationshipEvent> {
   }
 }
 
+class $PersonNicknamesTable extends PersonNicknames
+    with TableInfo<$PersonNicknamesTable, PersonNickname> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PersonNicknamesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _personIdMeta = const VerificationMeta(
+    'personId',
+  );
+  @override
+  late final GeneratedColumn<String> personId = GeneratedColumn<String>(
+    'person_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nicknameMeta = const VerificationMeta(
+    'nickname',
+  );
+  @override
+  late final GeneratedColumn<String> nickname = GeneratedColumn<String>(
+    'nickname',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    personId,
+    nickname,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'person_nicknames';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PersonNickname> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('person_id')) {
+      context.handle(
+        _personIdMeta,
+        personId.isAcceptableOrUnknown(data['person_id']!, _personIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_personIdMeta);
+    }
+    if (data.containsKey('nickname')) {
+      context.handle(
+        _nicknameMeta,
+        nickname.isAcceptableOrUnknown(data['nickname']!, _nicknameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nicknameMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PersonNickname map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PersonNickname(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      personId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}person_id'],
+      )!,
+      nickname: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}nickname'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $PersonNicknamesTable createAlias(String alias) {
+    return $PersonNicknamesTable(attachedDatabase, alias);
+  }
+}
+
+class PersonNickname extends DataClass implements Insertable<PersonNickname> {
+  final String id;
+  final String personId;
+  final String nickname;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const PersonNickname({
+    required this.id,
+    required this.personId,
+    required this.nickname,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['person_id'] = Variable<String>(personId);
+    map['nickname'] = Variable<String>(nickname);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  PersonNicknamesCompanion toCompanion(bool nullToAbsent) {
+    return PersonNicknamesCompanion(
+      id: Value(id),
+      personId: Value(personId),
+      nickname: Value(nickname),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory PersonNickname.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PersonNickname(
+      id: serializer.fromJson<String>(json['id']),
+      personId: serializer.fromJson<String>(json['personId']),
+      nickname: serializer.fromJson<String>(json['nickname']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'personId': serializer.toJson<String>(personId),
+      'nickname': serializer.toJson<String>(nickname),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  PersonNickname copyWith({
+    String? id,
+    String? personId,
+    String? nickname,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => PersonNickname(
+    id: id ?? this.id,
+    personId: personId ?? this.personId,
+    nickname: nickname ?? this.nickname,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  PersonNickname copyWithCompanion(PersonNicknamesCompanion data) {
+    return PersonNickname(
+      id: data.id.present ? data.id.value : this.id,
+      personId: data.personId.present ? data.personId.value : this.personId,
+      nickname: data.nickname.present ? data.nickname.value : this.nickname,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PersonNickname(')
+          ..write('id: $id, ')
+          ..write('personId: $personId, ')
+          ..write('nickname: $nickname, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, personId, nickname, createdAt, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PersonNickname &&
+          other.id == this.id &&
+          other.personId == this.personId &&
+          other.nickname == this.nickname &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class PersonNicknamesCompanion extends UpdateCompanion<PersonNickname> {
+  final Value<String> id;
+  final Value<String> personId;
+  final Value<String> nickname;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const PersonNicknamesCompanion({
+    this.id = const Value.absent(),
+    this.personId = const Value.absent(),
+    this.nickname = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PersonNicknamesCompanion.insert({
+    required String id,
+    required String personId,
+    required String nickname,
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       personId = Value(personId),
+       nickname = Value(nickname),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<PersonNickname> custom({
+    Expression<String>? id,
+    Expression<String>? personId,
+    Expression<String>? nickname,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (personId != null) 'person_id': personId,
+      if (nickname != null) 'nickname': nickname,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PersonNicknamesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? personId,
+    Value<String>? nickname,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return PersonNicknamesCompanion(
+      id: id ?? this.id,
+      personId: personId ?? this.personId,
+      nickname: nickname ?? this.nickname,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (personId.present) {
+      map['person_id'] = Variable<String>(personId.value);
+    }
+    if (nickname.present) {
+      map['nickname'] = Variable<String>(nickname.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PersonNicknamesCompanion(')
+          ..write('id: $id, ')
+          ..write('personId: $personId, ')
+          ..write('nickname: $nickname, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3597,6 +3959,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $PartnerRelationshipsTable(this);
   late final $RelationshipEventsTable relationshipEvents =
       $RelationshipEventsTable(this);
+  late final $PersonNicknamesTable personNicknames = $PersonNicknamesTable(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3607,6 +3972,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     parentRelationships,
     partnerRelationships,
     relationshipEvents,
+    personNicknames,
   ];
 }
 
@@ -5387,6 +5753,221 @@ typedef $$RelationshipEventsTableProcessedTableManager =
       RelationshipEvent,
       PrefetchHooks Function()
     >;
+typedef $$PersonNicknamesTableCreateCompanionBuilder =
+    PersonNicknamesCompanion Function({
+      required String id,
+      required String personId,
+      required String nickname,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<int> rowid,
+    });
+typedef $$PersonNicknamesTableUpdateCompanionBuilder =
+    PersonNicknamesCompanion Function({
+      Value<String> id,
+      Value<String> personId,
+      Value<String> nickname,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$PersonNicknamesTableFilterComposer
+    extends Composer<_$AppDatabase, $PersonNicknamesTable> {
+  $$PersonNicknamesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get personId => $composableBuilder(
+    column: $table.personId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nickname => $composableBuilder(
+    column: $table.nickname,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PersonNicknamesTableOrderingComposer
+    extends Composer<_$AppDatabase, $PersonNicknamesTable> {
+  $$PersonNicknamesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get personId => $composableBuilder(
+    column: $table.personId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nickname => $composableBuilder(
+    column: $table.nickname,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PersonNicknamesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PersonNicknamesTable> {
+  $$PersonNicknamesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get personId =>
+      $composableBuilder(column: $table.personId, builder: (column) => column);
+
+  GeneratedColumn<String> get nickname =>
+      $composableBuilder(column: $table.nickname, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$PersonNicknamesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PersonNicknamesTable,
+          PersonNickname,
+          $$PersonNicknamesTableFilterComposer,
+          $$PersonNicknamesTableOrderingComposer,
+          $$PersonNicknamesTableAnnotationComposer,
+          $$PersonNicknamesTableCreateCompanionBuilder,
+          $$PersonNicknamesTableUpdateCompanionBuilder,
+          (
+            PersonNickname,
+            BaseReferences<
+              _$AppDatabase,
+              $PersonNicknamesTable,
+              PersonNickname
+            >,
+          ),
+          PersonNickname,
+          PrefetchHooks Function()
+        > {
+  $$PersonNicknamesTableTableManager(
+    _$AppDatabase db,
+    $PersonNicknamesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PersonNicknamesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PersonNicknamesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PersonNicknamesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> personId = const Value.absent(),
+                Value<String> nickname = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PersonNicknamesCompanion(
+                id: id,
+                personId: personId,
+                nickname: nickname,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String personId,
+                required String nickname,
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => PersonNicknamesCompanion.insert(
+                id: id,
+                personId: personId,
+                nickname: nickname,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PersonNicknamesTable, PersonNickname>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $PersonNicknamesTable,
+                    PersonNickname
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PersonNicknamesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PersonNicknamesTable,
+      PersonNickname,
+      $$PersonNicknamesTableFilterComposer,
+      $$PersonNicknamesTableOrderingComposer,
+      $$PersonNicknamesTableAnnotationComposer,
+      $$PersonNicknamesTableCreateCompanionBuilder,
+      $$PersonNicknamesTableUpdateCompanionBuilder,
+      (
+        PersonNickname,
+        BaseReferences<_$AppDatabase, $PersonNicknamesTable, PersonNickname>,
+      ),
+      PersonNickname,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -5401,4 +5982,6 @@ class $AppDatabaseManager {
       $$PartnerRelationshipsTableTableManager(_db, _db.partnerRelationships);
   $$RelationshipEventsTableTableManager get relationshipEvents =>
       $$RelationshipEventsTableTableManager(_db, _db.relationshipEvents);
+  $$PersonNicknamesTableTableManager get personNicknames =>
+      $$PersonNicknamesTableTableManager(_db, _db.personNicknames);
 }
