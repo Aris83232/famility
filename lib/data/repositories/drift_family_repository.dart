@@ -28,9 +28,7 @@ class DriftFamilyRepository implements FamilyRepository {
   }
 
   @override
-  Future<List<domain.Family>> getAll({
-    bool includeDeleted = false,
-  }) async {
+  Future<List<domain.Family>> getAll({bool includeDeleted = false}) async {
     final query = database.select(database.families);
 
     if (!includeDeleted) {
@@ -46,30 +44,25 @@ class DriftFamilyRepository implements FamilyRepository {
   Future<void> save(domain.Family family) async {
     await database
         .into(database.families)
-        .insertOnConflictUpdate(
-          family.toCompanion(),
-        );
+        .insertOnConflictUpdate(family.toCompanion());
   }
 
   @override
   Future<void> softDelete(String familyId) async {
     final now = DateTime.now();
 
-    await (database.update(database.families)
-          ..where((family) => family.id.equals(familyId)))
-        .write(
-      db.FamiliesCompanion(
-        deletedAt: Value(now),
-        updatedAt: Value(now),
-      ),
+    await (database.update(
+      database.families,
+    )..where((family) => family.id.equals(familyId))).write(
+      db.FamiliesCompanion(deletedAt: Value(now), updatedAt: Value(now)),
     );
   }
 
   @override
   Future<void> restore(String familyId) async {
-    await (database.update(database.families)
-          ..where((family) => family.id.equals(familyId)))
-        .write(
+    await (database.update(
+      database.families,
+    )..where((family) => family.id.equals(familyId))).write(
       db.FamiliesCompanion(
         deletedAt: const Value(null),
         updatedAt: Value(DateTime.now()),

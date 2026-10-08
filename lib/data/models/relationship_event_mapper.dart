@@ -8,8 +8,7 @@ import '../../domain/enums/relationship_event_type.dart';
 import '../../domain/value_objects/family_date.dart';
 import '../database/app_database.dart' as db;
 
-extension RelationshipEventDataMapper
-    on db.RelationshipEvent {
+extension RelationshipEventDataMapper on db.RelationshipEvent {
   domain.RelationshipEvent toDomain() {
     return domain.RelationshipEvent(
       id: id,
@@ -30,8 +29,7 @@ extension RelationshipEventDataMapper
   }
 }
 
-extension RelationshipEventDomainMapper
-    on domain.RelationshipEvent {
+extension RelationshipEventDomainMapper on domain.RelationshipEvent {
   db.RelationshipEventsCompanion toCompanion() {
     return db.RelationshipEventsCompanion(
       id: Value(id),

@@ -5,31 +5,19 @@ import '../../domain/repositories/person_repository.dart';
 import '../../domain/services/relationship_validator.dart';
 
 class ParentRelationshipService {
-  final ParentRelationshipRepository repository;
+  final ParentRelationshipRepository relationshipRepository;
   final PersonRepository personRepository;
-  final RelationshipValidator validator;
 
-  ParentRelationshipService(
-    this.repository,
-    this.personRepository, {
-    this.validator = const RelationshipValidator(),
-  });
-
-  Future<ParentRelationship?> getRelationship(
-    String relationshipId, {
-    bool includeDeleted = false,
-  }) {
-    return repository.getById(
-      relationshipId,
-      includeDeleted: includeDeleted,
-    );
-  }
+  const ParentRelationshipService(
+    this.relationshipRepository,
+    this.personRepository,
+  );
 
   Future<List<ParentRelationship>> getFamilyRelationships(
     String familyId, {
     bool includeDeleted = false,
   }) {
-    return repository.getByFamilyId(
+    return relationshipRepository.getByFamilyId(
       familyId,
       includeDeleted: includeDeleted,
     );
@@ -39,55 +27,50 @@ class ParentRelationshipService {
     String personId, {
     bool includeDeleted = false,
   }) {
-    return repository.getForPerson(
+    return relationshipRepository.getForPerson(
       personId,
       includeDeleted: includeDeleted,
     );
   }
 
-  Future<ValidationResult> validateRelationship(
-    ParentRelationship relationship,
-    Iterable<ParentRelationship> existingRelationships,
-  ) async {
-    final people = await personRepository.getByFamilyId(
-      relationship.familyId,
-    );
-
-    return validator.validateParentRelationship(
-      proposed: relationship,
-      people: people,
-      parentRelationships: existingRelationships.toList(),
+  Future<ParentRelationship?> getRelationship(
+    String relationshipId, {
+    bool includeDeleted = false,
+  }) {
+    return relationshipRepository.getById(
+      relationshipId,
+      includeDeleted: includeDeleted,
     );
   }
 
   Future<ValidationResult> saveRelationship(
     ParentRelationship relationship,
-    Iterable<ParentRelationship> existingRelationships,
-  ) async {
-    final people = await personRepository.getByFamilyId(
-      relationship.familyId,
-    );
+    List<ParentRelationship> existingRelationships, {
+    String? excludeRelationshipId,
+  }) async {
+    final people = await personRepository.getByFamilyId(relationship.familyId);
 
-    final validation = validator.validateParentRelationship(
+    final validation = const RelationshipValidator().validateParentRelationship(
       proposed: relationship,
       people: people,
-      parentRelationships: existingRelationships.toList(),
+      parentRelationships: existingRelationships,
+      excludeRelationshipId: excludeRelationshipId,
     );
 
     if (!validation.isValid) {
       return validation;
     }
 
-    await repository.save(relationship);
+    await relationshipRepository.save(relationship);
 
     return validation;
   }
 
   Future<void> deleteRelationship(String relationshipId) {
-    return repository.softDelete(relationshipId);
+    return relationshipRepository.softDelete(relationshipId);
   }
 
   Future<void> restoreRelationship(String relationshipId) {
-    return repository.restore(relationshipId);
+    return relationshipRepository.restore(relationshipId);
   }
 }

@@ -21,8 +21,7 @@ extension PartnerRelationshipDataMapper on db.PartnerRelationship {
   }
 }
 
-extension PartnerRelationshipDomainMapper
-    on domain.PartnerRelationship {
+extension PartnerRelationshipDomainMapper on domain.PartnerRelationship {
   db.PartnerRelationshipsCompanion toCompanion() {
     return db.PartnerRelationshipsCompanion(
       id: Value(id),

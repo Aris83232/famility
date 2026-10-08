@@ -7,9 +7,7 @@ class UpdatePartnerRelationship {
 
   UpdatePartnerRelationship(this.service);
 
-  Future<ValidationResult> execute(
-    PartnerRelationship relationship,
-  ) async {
+  Future<ValidationResult> execute(PartnerRelationship relationship) async {
     final existing = await service.getFamilyRelationships(
       relationship.familyId,
     );

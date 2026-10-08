@@ -7,16 +7,11 @@ class CreateParentRelationship {
 
   CreateParentRelationship(this.service);
 
-  Future<ValidationResult> execute(
-    ParentRelationship relationship,
-  ) async {
+  Future<ValidationResult> execute(ParentRelationship relationship) async {
     final existing = await service.getFamilyRelationships(
       relationship.familyId,
     );
 
-    return service.saveRelationship(
-      relationship,
-      existing,
-    );
+    return service.saveRelationship(relationship, existing);
   }
 }

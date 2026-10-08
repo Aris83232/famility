@@ -48,30 +48,25 @@ class DriftPersonRepository implements PersonRepository {
   Future<void> save(domain.Person person) async {
     await database
         .into(database.people)
-        .insertOnConflictUpdate(
-          person.toCompanion(),
-        );
+        .insertOnConflictUpdate(person.toCompanion());
   }
 
   @override
   Future<void> softDelete(String personId) async {
     final now = DateTime.now();
 
-    await (database.update(database.people)
-          ..where((person) => person.id.equals(personId)))
-        .write(
-      db.PeopleCompanion(
-        deletedAt: Value(now),
-        updatedAt: Value(now),
-      ),
+    await (database.update(
+      database.people,
+    )..where((person) => person.id.equals(personId))).write(
+      db.PeopleCompanion(deletedAt: Value(now), updatedAt: Value(now)),
     );
   }
 
   @override
   Future<void> restore(String personId) async {
-    await (database.update(database.people)
-          ..where((person) => person.id.equals(personId)))
-        .write(
+    await (database.update(
+      database.people,
+    )..where((person) => person.id.equals(personId))).write(
       db.PeopleCompanion(
         deletedAt: const Value(null),
         updatedAt: Value(DateTime.now()),

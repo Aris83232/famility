@@ -23,8 +23,7 @@ extension ParentRelationshipDataMapper on db.ParentRelationship {
   }
 }
 
-extension ParentRelationshipDomainMapper
-    on domain.ParentRelationship {
+extension ParentRelationshipDomainMapper on domain.ParentRelationship {
   db.ParentRelationshipsCompanion toCompanion() {
     return db.ParentRelationshipsCompanion(
       id: Value(id),

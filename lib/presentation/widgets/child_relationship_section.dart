@@ -6,6 +6,7 @@ import '../../domain/entities/parent_relationship.dart';
 import '../../domain/entities/person.dart';
 import '../../domain/enums/parent_relationship_type.dart';
 import '../dialogs/add_child_dialog.dart';
+import '../dialogs/edit_parent_dialog.dart';
 
 class ChildRelationshipSection extends ConsumerStatefulWidget {
   final Person parent;
@@ -42,9 +43,7 @@ class _ChildRelationshipSectionState
             widget.parent.familyId,
           );
 
-      if (!mounted) {
-        return;
-      }
+      if (!mounted) return;
 
       final result = await showDialog<bool>(
         context: context,
@@ -56,14 +55,10 @@ class _ChildRelationshipSectionState
         },
       );
 
-      if (!mounted) {
-        return;
-      }
+      if (!mounted) return;
 
       if (result == true) {
-        setState(() {
-          _loadRelationships();
-        });
+        setState(_loadRelationships);
 
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -72,9 +67,7 @@ class _ChildRelationshipSectionState
         );
       }
     } catch (error) {
-      if (!mounted) {
-        return;
-      }
+      if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -95,6 +88,90 @@ class _ChildRelationshipSectionState
       ParentRelationshipType.step => 'Step',
       ParentRelationshipType.unknown => 'Unknown',
     };
+  }
+
+  Future<void> _editRelationship(
+    ParentRelationship relationship,
+    Person child,
+  ) async {
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return EditParentDialog(
+          relationship: relationship,
+          parent: widget.parent,
+          child: child,
+        );
+      },
+    );
+
+    if (!mounted) return;
+
+    if (result == true) {
+      setState(_loadRelationships);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Child relationship updated successfully.'),
+        ),
+      );
+    }
+  }
+
+  Future<void> _deleteRelationship(
+    ParentRelationship relationship,
+    Person child,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Delete Parent Relationship'),
+          content: Text(
+            'Are you sure you want to remove ${widget.parent.name} as a parent of ${child.name}?\n\n'
+            'The relationship will be removed from the active family tree but can be restored later.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Text('Delete'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (!mounted || confirmed != true) return;
+
+    try {
+      await ref
+          .read(deleteParentRelationshipProvider)
+          .execute(relationship.id);
+
+      if (!mounted) return;
+
+      setState(_loadRelationships);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Parent relationship deleted.'),
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Unable to delete parent relationship: $error',
+          ),
+        ),
+      );
+    }
   }
 
   @override
@@ -119,9 +196,7 @@ class _ChildRelationshipSectionState
               const SizedBox(height: 8),
               OutlinedButton.icon(
                 onPressed: () {
-                  setState(() {
-                    _loadRelationships();
-                  });
+                  setState(_loadRelationships);
                 },
                 icon: const Icon(Icons.refresh),
                 label: const Text('Retry'),
@@ -186,6 +261,31 @@ class _ChildRelationshipSectionState
                         title: Text(child.name),
                         subtitle: Text(
                           _relationshipTypeLabel(relationship),
+                        ),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              tooltip: 'Edit relationship',
+                              onPressed: () {
+                                _editRelationship(
+                                  relationship,
+                                  child,
+                                );
+                              },
+                              icon: const Icon(Icons.edit_outlined),
+                            ),
+                            IconButton(
+                              tooltip: 'Delete relationship',
+                              onPressed: () {
+                                _deleteRelationship(
+                                  relationship,
+                                  child,
+                                );
+                              },
+                              icon: const Icon(Icons.delete_outline),
+                            ),
+                          ],
                         ),
                       );
                     },

@@ -50,9 +50,7 @@ class PartnerRelationshipService {
     List<PartnerRelationship> existingRelationships, {
     String? excludeRelationshipId,
   }) async {
-    final people = await personRepository.getByFamilyId(
-      relationship.familyId,
-    );
+    final people = await personRepository.getByFamilyId(relationship.familyId);
 
     final validation = validator.validatePartnerRelationship(
       proposed: relationship,
@@ -70,15 +68,11 @@ class PartnerRelationshipService {
     return validation;
   }
 
-  Future<void> deleteRelationship(
-    String relationshipId,
-  ) {
+  Future<void> deleteRelationship(String relationshipId) {
     return relationshipRepository.softDelete(relationshipId);
   }
 
-  Future<void> restoreRelationship(
-    String relationshipId,
-  ) {
+  Future<void> restoreRelationship(String relationshipId) {
     return relationshipRepository.restore(relationshipId);
   }
 }

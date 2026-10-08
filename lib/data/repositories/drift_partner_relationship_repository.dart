@@ -16,17 +16,11 @@ class DriftPartnerRelationshipRepository
     String relationshipId, {
     bool includeDeleted = false,
   }) async {
-    final query = database.select(
-      database.partnerRelationships,
-    )..where(
-        (relationship) =>
-            relationship.id.equals(relationshipId),
-      );
+    final query = database.select(database.partnerRelationships)
+      ..where((relationship) => relationship.id.equals(relationshipId));
 
     if (!includeDeleted) {
-      query.where(
-        (relationship) => relationship.deletedAt.isNull(),
-      );
+      query.where((relationship) => relationship.deletedAt.isNull());
     }
 
     final row = await query.getSingleOrNull();
@@ -39,17 +33,11 @@ class DriftPartnerRelationshipRepository
     String familyId, {
     bool includeDeleted = false,
   }) async {
-    final query = database.select(
-      database.partnerRelationships,
-    )..where(
-        (relationship) =>
-            relationship.familyId.equals(familyId),
-      );
+    final query = database.select(database.partnerRelationships)
+      ..where((relationship) => relationship.familyId.equals(familyId));
 
     if (!includeDeleted) {
-      query.where(
-        (relationship) => relationship.deletedAt.isNull(),
-      );
+      query.where((relationship) => relationship.deletedAt.isNull());
     }
 
     final rows = await query.get();
@@ -62,18 +50,15 @@ class DriftPartnerRelationshipRepository
     String personId, {
     bool includeDeleted = false,
   }) async {
-    final query = database.select(
-      database.partnerRelationships,
-    )..where(
+    final query = database.select(database.partnerRelationships)
+      ..where(
         (relationship) =>
             relationship.personAId.equals(personId) |
             relationship.personBId.equals(personId),
       );
 
     if (!includeDeleted) {
-      query.where(
-        (relationship) => relationship.deletedAt.isNull(),
-      );
+      query.where((relationship) => relationship.deletedAt.isNull());
     }
 
     final rows = await query.get();
@@ -82,29 +67,19 @@ class DriftPartnerRelationshipRepository
   }
 
   @override
-  Future<void> save(
-    domain.PartnerRelationship relationship,
-  ) async {
+  Future<void> save(domain.PartnerRelationship relationship) async {
     await database
         .into(database.partnerRelationships)
-        .insertOnConflictUpdate(
-          relationship.toCompanion(),
-        );
+        .insertOnConflictUpdate(relationship.toCompanion());
   }
 
   @override
-  Future<void> softDelete(
-    String relationshipId,
-  ) async {
+  Future<void> softDelete(String relationshipId) async {
     final now = DateTime.now();
 
     await (database.update(
       database.partnerRelationships,
-    )..where(
-        (relationship) =>
-            relationship.id.equals(relationshipId),
-      ))
-        .write(
+    )..where((relationship) => relationship.id.equals(relationshipId))).write(
       db.PartnerRelationshipsCompanion(
         deletedAt: Value(now),
         updatedAt: Value(now),
@@ -113,16 +88,10 @@ class DriftPartnerRelationshipRepository
   }
 
   @override
-  Future<void> restore(
-    String relationshipId,
-  ) async {
+  Future<void> restore(String relationshipId) async {
     await (database.update(
       database.partnerRelationships,
-    )..where(
-        (relationship) =>
-            relationship.id.equals(relationshipId),
-      ))
-        .write(
+    )..where((relationship) => relationship.id.equals(relationshipId))).write(
       db.PartnerRelationshipsCompanion(
         deletedAt: const Value(null),
         updatedAt: Value(DateTime.now()),
