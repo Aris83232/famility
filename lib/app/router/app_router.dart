@@ -1,11 +1,22 @@
 import 'package:flutter/material.dart';
 
+import '../../presentation/screens/activity_history_screen.dart';
 import '../../presentation/screens/create_family_screen.dart';
 import '../../presentation/screens/create_person_screen.dart';
 import '../../presentation/screens/edit_person_screen.dart';
 import '../../presentation/screens/family_home_screen.dart';
 import '../../presentation/screens/home_screen.dart';
 import '../../presentation/screens/person_profile_screen.dart';
+
+class PersonHistoryArguments {
+  final String personId;
+  final String personName;
+
+  const PersonHistoryArguments({
+    required this.personId,
+    required this.personName,
+  });
+}
 
 abstract final class AppRouter {
   static const home = '/';
@@ -14,6 +25,8 @@ abstract final class AppRouter {
   static const createPerson = '/create-person';
   static const personProfile = '/person';
   static const editPerson = '/person/edit';
+  static const activityHistory = '/family/history';
+  static const personActivityHistory = '/person/history';
 
   static final routes = <String, WidgetBuilder>{
     home: (_) => const HomeScreen(),
@@ -67,6 +80,34 @@ abstract final class AppRouter {
 
         return MaterialPageRoute(
           builder: (_) => EditPersonScreen(personId: personId),
+          settings: settings,
+        );
+
+      case activityHistory:
+        final familyId = settings.arguments;
+
+        if (familyId is! String || familyId.isEmpty) {
+          return _errorRoute('Invalid family ID.');
+        }
+
+        return MaterialPageRoute(
+          builder: (_) => ActivityHistoryScreen(familyId: familyId),
+          settings: settings,
+        );
+
+      case personActivityHistory:
+        final arguments = settings.arguments;
+
+        if (arguments is! PersonHistoryArguments ||
+            arguments.personId.isEmpty) {
+          return _errorRoute('Invalid person history arguments.');
+        }
+
+        return MaterialPageRoute(
+          builder: (_) => ActivityHistoryScreen(
+            personId: arguments.personId,
+            personName: arguments.personName,
+          ),
           settings: settings,
         );
 

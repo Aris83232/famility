@@ -42,6 +42,21 @@ class _FamilyHomeScreenState extends ConsumerState<FamilyHomeScreen> {
     setState(() {});
   }
 
+  Future<void> _openPersonHistory(Person person) async {
+    await Navigator.of(context).pushNamed(
+      AppRouter.personActivityHistory,
+      arguments: PersonHistoryArguments(
+        personId: person.id,
+        personName: person.name,
+      ),
+    );
+  }
+
+  Future<void> _openFamilyHistory() async {
+    await Navigator.of(context)
+        .pushNamed(AppRouter.activityHistory, arguments: widget.familyId);
+  }
+
   String _genderLabel(Person person) {
     switch (person.gender.name) {
       case 'male':
@@ -61,7 +76,16 @@ class _FamilyHomeScreenState extends ConsumerState<FamilyHomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Family')),
+      appBar: AppBar(
+        title: const Text('Family'),
+        actions: [
+          IconButton(
+            tooltip: 'Activity History',
+            onPressed: _openFamilyHistory,
+            icon: const Icon(Icons.history),
+          ),
+        ],
+      ),
       body: FutureBuilder<(Family?, List<Person>)>(
         future: _loadFamilyData(),
         builder: (context, snapshot) {
@@ -118,6 +142,12 @@ class _FamilyHomeScreenState extends ConsumerState<FamilyHomeScreen> {
                 icon: const Icon(Icons.person_add),
                 label: const Text('Add Person'),
               ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: _openFamilyHistory,
+                icon: const Icon(Icons.history),
+                label: const Text('View Activity History'),
+              ),
               const SizedBox(height: 32),
               Text('People', style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(height: 12),
@@ -156,7 +186,17 @@ class _FamilyHomeScreenState extends ConsumerState<FamilyHomeScreen> {
                       ),
                       title: Text(person.name),
                       subtitle: Text(_genderLabel(person)),
-                      trailing: const Icon(Icons.chevron_right),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            tooltip: 'Person Activity History',
+                            onPressed: () => _openPersonHistory(person),
+                            icon: const Icon(Icons.history),
+                          ),
+                          const Icon(Icons.chevron_right),
+                        ],
+                      ),
                       onTap: () => _openPerson(person),
                     ),
                   ),
