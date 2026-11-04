@@ -11,6 +11,8 @@ import '../../domain/repositories/partner_relationship_repository.dart';
 import '../../domain/repositories/person_repository.dart';
 import '../../domain/repositories/relationship_event_repository.dart';
 import 'database_provider.dart';
+import '../../data/repositories/drift_history_repository.dart';
+import '../../domain/repositories/history_repository.dart';
 
 final familyRepositoryProvider = Provider<FamilyRepository>((ref) {
   final database = ref.watch(databaseProvider);
@@ -39,3 +41,8 @@ final relationshipEventRepositoryProvider =
       final database = ref.watch(databaseProvider);
       return DriftRelationshipEventRepository(database);
     });
+
+final historyRepositoryProvider = Provider<HistoryRepository>((ref) {
+  final database = ref.watch(databaseProvider);
+  return DriftHistoryRepository(database);
+});

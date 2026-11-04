@@ -3948,6 +3948,627 @@ class PersonNicknamesCompanion extends UpdateCompanion<PersonNickname> {
   }
 }
 
+class $HistoryEntriesTable extends HistoryEntries
+    with TableInfo<$HistoryEntriesTable, HistoryEntry> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $HistoryEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _familyIdMeta = const VerificationMeta(
+    'familyId',
+  );
+  @override
+  late final GeneratedColumn<String> familyId = GeneratedColumn<String>(
+    'family_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _actionMeta = const VerificationMeta('action');
+  @override
+  late final GeneratedColumn<String> action = GeneratedColumn<String>(
+    'action',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _entityTypeMeta = const VerificationMeta(
+    'entityType',
+  );
+  @override
+  late final GeneratedColumn<String> entityType = GeneratedColumn<String>(
+    'entity_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _entityIdMeta = const VerificationMeta(
+    'entityId',
+  );
+  @override
+  late final GeneratedColumn<String> entityId = GeneratedColumn<String>(
+    'entity_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _personIdMeta = const VerificationMeta(
+    'personId',
+  );
+  @override
+  late final GeneratedColumn<String> personId = GeneratedColumn<String>(
+    'person_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _relatedPersonIdMeta = const VerificationMeta(
+    'relatedPersonId',
+  );
+  @override
+  late final GeneratedColumn<String> relatedPersonId = GeneratedColumn<String>(
+    'related_person_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    familyId,
+    action,
+    entityType,
+    entityId,
+    title,
+    description,
+    personId,
+    relatedPersonId,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'history_entries';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<HistoryEntry> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('family_id')) {
+      context.handle(
+        _familyIdMeta,
+        familyId.isAcceptableOrUnknown(data['family_id']!, _familyIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_familyIdMeta);
+    }
+    if (data.containsKey('action')) {
+      context.handle(
+        _actionMeta,
+        action.isAcceptableOrUnknown(data['action']!, _actionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_actionMeta);
+    }
+    if (data.containsKey('entity_type')) {
+      context.handle(
+        _entityTypeMeta,
+        entityType.isAcceptableOrUnknown(data['entity_type']!, _entityTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_entityTypeMeta);
+    }
+    if (data.containsKey('entity_id')) {
+      context.handle(
+        _entityIdMeta,
+        entityId.isAcceptableOrUnknown(data['entity_id']!, _entityIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_entityIdMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('person_id')) {
+      context.handle(
+        _personIdMeta,
+        personId.isAcceptableOrUnknown(data['person_id']!, _personIdMeta),
+      );
+    }
+    if (data.containsKey('related_person_id')) {
+      context.handle(
+        _relatedPersonIdMeta,
+        relatedPersonId.isAcceptableOrUnknown(
+          data['related_person_id']!,
+          _relatedPersonIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  HistoryEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return HistoryEntry(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      familyId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}family_id'],
+      )!,
+      action: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}action'],
+      )!,
+      entityType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}entity_type'],
+      )!,
+      entityId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}entity_id'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      ),
+      personId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}person_id'],
+      ),
+      relatedPersonId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}related_person_id'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $HistoryEntriesTable createAlias(String alias) {
+    return $HistoryEntriesTable(attachedDatabase, alias);
+  }
+}
+
+class HistoryEntry extends DataClass implements Insertable<HistoryEntry> {
+  final String id;
+  final String familyId;
+  final String action;
+  final String entityType;
+  final String entityId;
+  final String title;
+  final String? description;
+  final String? personId;
+  final String? relatedPersonId;
+  final DateTime createdAt;
+  const HistoryEntry({
+    required this.id,
+    required this.familyId,
+    required this.action,
+    required this.entityType,
+    required this.entityId,
+    required this.title,
+    this.description,
+    this.personId,
+    this.relatedPersonId,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['family_id'] = Variable<String>(familyId);
+    map['action'] = Variable<String>(action);
+    map['entity_type'] = Variable<String>(entityType);
+    map['entity_id'] = Variable<String>(entityId);
+    map['title'] = Variable<String>(title);
+    if (!nullToAbsent || description != null) {
+      map['description'] = Variable<String>(description);
+    }
+    if (!nullToAbsent || personId != null) {
+      map['person_id'] = Variable<String>(personId);
+    }
+    if (!nullToAbsent || relatedPersonId != null) {
+      map['related_person_id'] = Variable<String>(relatedPersonId);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  HistoryEntriesCompanion toCompanion(bool nullToAbsent) {
+    return HistoryEntriesCompanion(
+      id: Value(id),
+      familyId: Value(familyId),
+      action: Value(action),
+      entityType: Value(entityType),
+      entityId: Value(entityId),
+      title: Value(title),
+      description: description == null && nullToAbsent
+          ? const Value.absent()
+          : Value(description),
+      personId: personId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(personId),
+      relatedPersonId: relatedPersonId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(relatedPersonId),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory HistoryEntry.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return HistoryEntry(
+      id: serializer.fromJson<String>(json['id']),
+      familyId: serializer.fromJson<String>(json['familyId']),
+      action: serializer.fromJson<String>(json['action']),
+      entityType: serializer.fromJson<String>(json['entityType']),
+      entityId: serializer.fromJson<String>(json['entityId']),
+      title: serializer.fromJson<String>(json['title']),
+      description: serializer.fromJson<String?>(json['description']),
+      personId: serializer.fromJson<String?>(json['personId']),
+      relatedPersonId: serializer.fromJson<String?>(json['relatedPersonId']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'familyId': serializer.toJson<String>(familyId),
+      'action': serializer.toJson<String>(action),
+      'entityType': serializer.toJson<String>(entityType),
+      'entityId': serializer.toJson<String>(entityId),
+      'title': serializer.toJson<String>(title),
+      'description': serializer.toJson<String?>(description),
+      'personId': serializer.toJson<String?>(personId),
+      'relatedPersonId': serializer.toJson<String?>(relatedPersonId),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  HistoryEntry copyWith({
+    String? id,
+    String? familyId,
+    String? action,
+    String? entityType,
+    String? entityId,
+    String? title,
+    Value<String?> description = const Value.absent(),
+    Value<String?> personId = const Value.absent(),
+    Value<String?> relatedPersonId = const Value.absent(),
+    DateTime? createdAt,
+  }) => HistoryEntry(
+    id: id ?? this.id,
+    familyId: familyId ?? this.familyId,
+    action: action ?? this.action,
+    entityType: entityType ?? this.entityType,
+    entityId: entityId ?? this.entityId,
+    title: title ?? this.title,
+    description: description.present ? description.value : this.description,
+    personId: personId.present ? personId.value : this.personId,
+    relatedPersonId: relatedPersonId.present
+        ? relatedPersonId.value
+        : this.relatedPersonId,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  HistoryEntry copyWithCompanion(HistoryEntriesCompanion data) {
+    return HistoryEntry(
+      id: data.id.present ? data.id.value : this.id,
+      familyId: data.familyId.present ? data.familyId.value : this.familyId,
+      action: data.action.present ? data.action.value : this.action,
+      entityType: data.entityType.present
+          ? data.entityType.value
+          : this.entityType,
+      entityId: data.entityId.present ? data.entityId.value : this.entityId,
+      title: data.title.present ? data.title.value : this.title,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
+      personId: data.personId.present ? data.personId.value : this.personId,
+      relatedPersonId: data.relatedPersonId.present
+          ? data.relatedPersonId.value
+          : this.relatedPersonId,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HistoryEntry(')
+          ..write('id: $id, ')
+          ..write('familyId: $familyId, ')
+          ..write('action: $action, ')
+          ..write('entityType: $entityType, ')
+          ..write('entityId: $entityId, ')
+          ..write('title: $title, ')
+          ..write('description: $description, ')
+          ..write('personId: $personId, ')
+          ..write('relatedPersonId: $relatedPersonId, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    familyId,
+    action,
+    entityType,
+    entityId,
+    title,
+    description,
+    personId,
+    relatedPersonId,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is HistoryEntry &&
+          other.id == this.id &&
+          other.familyId == this.familyId &&
+          other.action == this.action &&
+          other.entityType == this.entityType &&
+          other.entityId == this.entityId &&
+          other.title == this.title &&
+          other.description == this.description &&
+          other.personId == this.personId &&
+          other.relatedPersonId == this.relatedPersonId &&
+          other.createdAt == this.createdAt);
+}
+
+class HistoryEntriesCompanion extends UpdateCompanion<HistoryEntry> {
+  final Value<String> id;
+  final Value<String> familyId;
+  final Value<String> action;
+  final Value<String> entityType;
+  final Value<String> entityId;
+  final Value<String> title;
+  final Value<String?> description;
+  final Value<String?> personId;
+  final Value<String?> relatedPersonId;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const HistoryEntriesCompanion({
+    this.id = const Value.absent(),
+    this.familyId = const Value.absent(),
+    this.action = const Value.absent(),
+    this.entityType = const Value.absent(),
+    this.entityId = const Value.absent(),
+    this.title = const Value.absent(),
+    this.description = const Value.absent(),
+    this.personId = const Value.absent(),
+    this.relatedPersonId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  HistoryEntriesCompanion.insert({
+    required String id,
+    required String familyId,
+    required String action,
+    required String entityType,
+    required String entityId,
+    required String title,
+    this.description = const Value.absent(),
+    this.personId = const Value.absent(),
+    this.relatedPersonId = const Value.absent(),
+    required DateTime createdAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       familyId = Value(familyId),
+       action = Value(action),
+       entityType = Value(entityType),
+       entityId = Value(entityId),
+       title = Value(title),
+       createdAt = Value(createdAt);
+  static Insertable<HistoryEntry> custom({
+    Expression<String>? id,
+    Expression<String>? familyId,
+    Expression<String>? action,
+    Expression<String>? entityType,
+    Expression<String>? entityId,
+    Expression<String>? title,
+    Expression<String>? description,
+    Expression<String>? personId,
+    Expression<String>? relatedPersonId,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (familyId != null) 'family_id': familyId,
+      if (action != null) 'action': action,
+      if (entityType != null) 'entity_type': entityType,
+      if (entityId != null) 'entity_id': entityId,
+      if (title != null) 'title': title,
+      if (description != null) 'description': description,
+      if (personId != null) 'person_id': personId,
+      if (relatedPersonId != null) 'related_person_id': relatedPersonId,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  HistoryEntriesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? familyId,
+    Value<String>? action,
+    Value<String>? entityType,
+    Value<String>? entityId,
+    Value<String>? title,
+    Value<String?>? description,
+    Value<String?>? personId,
+    Value<String?>? relatedPersonId,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return HistoryEntriesCompanion(
+      id: id ?? this.id,
+      familyId: familyId ?? this.familyId,
+      action: action ?? this.action,
+      entityType: entityType ?? this.entityType,
+      entityId: entityId ?? this.entityId,
+      title: title ?? this.title,
+      description: description ?? this.description,
+      personId: personId ?? this.personId,
+      relatedPersonId: relatedPersonId ?? this.relatedPersonId,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (familyId.present) {
+      map['family_id'] = Variable<String>(familyId.value);
+    }
+    if (action.present) {
+      map['action'] = Variable<String>(action.value);
+    }
+    if (entityType.present) {
+      map['entity_type'] = Variable<String>(entityType.value);
+    }
+    if (entityId.present) {
+      map['entity_id'] = Variable<String>(entityId.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (personId.present) {
+      map['person_id'] = Variable<String>(personId.value);
+    }
+    if (relatedPersonId.present) {
+      map['related_person_id'] = Variable<String>(relatedPersonId.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HistoryEntriesCompanion(')
+          ..write('id: $id, ')
+          ..write('familyId: $familyId, ')
+          ..write('action: $action, ')
+          ..write('entityType: $entityType, ')
+          ..write('entityId: $entityId, ')
+          ..write('title: $title, ')
+          ..write('description: $description, ')
+          ..write('personId: $personId, ')
+          ..write('relatedPersonId: $relatedPersonId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3962,6 +4583,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $PersonNicknamesTable personNicknames = $PersonNicknamesTable(
     this,
   );
+  late final $HistoryEntriesTable historyEntries = $HistoryEntriesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3973,6 +4595,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     partnerRelationships,
     relationshipEvents,
     personNicknames,
+    historyEntries,
   ];
 }
 
@@ -5968,6 +6591,318 @@ typedef $$PersonNicknamesTableProcessedTableManager =
       PersonNickname,
       PrefetchHooks Function()
     >;
+typedef $$HistoryEntriesTableCreateCompanionBuilder =
+    HistoryEntriesCompanion Function({
+      required String id,
+      required String familyId,
+      required String action,
+      required String entityType,
+      required String entityId,
+      required String title,
+      Value<String?> description,
+      Value<String?> personId,
+      Value<String?> relatedPersonId,
+      required DateTime createdAt,
+      Value<int> rowid,
+    });
+typedef $$HistoryEntriesTableUpdateCompanionBuilder =
+    HistoryEntriesCompanion Function({
+      Value<String> id,
+      Value<String> familyId,
+      Value<String> action,
+      Value<String> entityType,
+      Value<String> entityId,
+      Value<String> title,
+      Value<String?> description,
+      Value<String?> personId,
+      Value<String?> relatedPersonId,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+
+class $$HistoryEntriesTableFilterComposer
+    extends Composer<_$AppDatabase, $HistoryEntriesTable> {
+  $$HistoryEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get familyId => $composableBuilder(
+    column: $table.familyId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get action => $composableBuilder(
+    column: $table.action,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get entityType => $composableBuilder(
+    column: $table.entityType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get entityId => $composableBuilder(
+    column: $table.entityId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get personId => $composableBuilder(
+    column: $table.personId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get relatedPersonId => $composableBuilder(
+    column: $table.relatedPersonId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$HistoryEntriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $HistoryEntriesTable> {
+  $$HistoryEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get familyId => $composableBuilder(
+    column: $table.familyId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get action => $composableBuilder(
+    column: $table.action,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get entityType => $composableBuilder(
+    column: $table.entityType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get entityId => $composableBuilder(
+    column: $table.entityId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get personId => $composableBuilder(
+    column: $table.personId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get relatedPersonId => $composableBuilder(
+    column: $table.relatedPersonId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$HistoryEntriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $HistoryEntriesTable> {
+  $$HistoryEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get familyId =>
+      $composableBuilder(column: $table.familyId, builder: (column) => column);
+
+  GeneratedColumn<String> get action =>
+      $composableBuilder(column: $table.action, builder: (column) => column);
+
+  GeneratedColumn<String> get entityType => $composableBuilder(
+    column: $table.entityType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get entityId =>
+      $composableBuilder(column: $table.entityId, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get personId =>
+      $composableBuilder(column: $table.personId, builder: (column) => column);
+
+  GeneratedColumn<String> get relatedPersonId => $composableBuilder(
+    column: $table.relatedPersonId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$HistoryEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $HistoryEntriesTable,
+          HistoryEntry,
+          $$HistoryEntriesTableFilterComposer,
+          $$HistoryEntriesTableOrderingComposer,
+          $$HistoryEntriesTableAnnotationComposer,
+          $$HistoryEntriesTableCreateCompanionBuilder,
+          $$HistoryEntriesTableUpdateCompanionBuilder,
+          (
+            HistoryEntry,
+            BaseReferences<_$AppDatabase, $HistoryEntriesTable, HistoryEntry>,
+          ),
+          HistoryEntry,
+          PrefetchHooks Function()
+        > {
+  $$HistoryEntriesTableTableManager(
+    _$AppDatabase db,
+    $HistoryEntriesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$HistoryEntriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$HistoryEntriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$HistoryEntriesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> familyId = const Value.absent(),
+                Value<String> action = const Value.absent(),
+                Value<String> entityType = const Value.absent(),
+                Value<String> entityId = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String?> description = const Value.absent(),
+                Value<String?> personId = const Value.absent(),
+                Value<String?> relatedPersonId = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => HistoryEntriesCompanion(
+                id: id,
+                familyId: familyId,
+                action: action,
+                entityType: entityType,
+                entityId: entityId,
+                title: title,
+                description: description,
+                personId: personId,
+                relatedPersonId: relatedPersonId,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String familyId,
+                required String action,
+                required String entityType,
+                required String entityId,
+                required String title,
+                Value<String?> description = const Value.absent(),
+                Value<String?> personId = const Value.absent(),
+                Value<String?> relatedPersonId = const Value.absent(),
+                required DateTime createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => HistoryEntriesCompanion.insert(
+                id: id,
+                familyId: familyId,
+                action: action,
+                entityType: entityType,
+                entityId: entityId,
+                title: title,
+                description: description,
+                personId: personId,
+                relatedPersonId: relatedPersonId,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$HistoryEntriesTable, HistoryEntry>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $HistoryEntriesTable,
+                    HistoryEntry
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$HistoryEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $HistoryEntriesTable,
+      HistoryEntry,
+      $$HistoryEntriesTableFilterComposer,
+      $$HistoryEntriesTableOrderingComposer,
+      $$HistoryEntriesTableAnnotationComposer,
+      $$HistoryEntriesTableCreateCompanionBuilder,
+      $$HistoryEntriesTableUpdateCompanionBuilder,
+      (
+        HistoryEntry,
+        BaseReferences<_$AppDatabase, $HistoryEntriesTable, HistoryEntry>,
+      ),
+      HistoryEntry,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -5984,4 +6919,6 @@ class $AppDatabaseManager {
       $$RelationshipEventsTableTableManager(_db, _db.relationshipEvents);
   $$PersonNicknamesTableTableManager get personNicknames =>
       $$PersonNicknamesTableTableManager(_db, _db.personNicknames);
+  $$HistoryEntriesTableTableManager get historyEntries =>
+      $$HistoryEntriesTableTableManager(_db, _db.historyEntries);
 }

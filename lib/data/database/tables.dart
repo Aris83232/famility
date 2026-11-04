@@ -159,3 +159,28 @@ class RelationshipEvents extends Table {
   @override
   Set<Column> get primaryKey => {id};
 }
+
+class HistoryEntries extends Table {
+  TextColumn get id => text()();
+
+  TextColumn get familyId => text()();
+
+  TextColumn get action => text()();
+
+  TextColumn get entityType => text()();
+
+  TextColumn get entityId => text()();
+
+  TextColumn get title => text()();
+
+  TextColumn get description => text().nullable()();
+
+  TextColumn get personId => text().nullable()();
+
+  TextColumn get relatedPersonId => text().nullable()();
+
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}

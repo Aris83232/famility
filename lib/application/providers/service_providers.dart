@@ -42,6 +42,7 @@ import '../queries/get_partner_relationships.dart';
 import '../queries/get_relationship_event.dart';
 import '../queries/get_relationship_events.dart';
 
+import '../services/activity_history_service.dart';
 import '../services/family_service.dart';
 import '../services/person_service.dart';
 import '../services/parent_relationship_service.dart';
@@ -50,19 +51,39 @@ import '../services/relationship_event_service.dart';
 
 import 'repository_providers.dart';
 
+// -----------------------------------------------------------------------------
+// Validators
+// -----------------------------------------------------------------------------
+
 final personValidatorProvider = Provider<PersonValidator>((ref) {
   return const PersonValidator();
 });
+
+// -----------------------------------------------------------------------------
+// Activity History
+// -----------------------------------------------------------------------------
+
+final activityHistoryServiceProvider = Provider<ActivityHistoryService>((ref) {
+  return ActivityHistoryService(ref.watch(historyRepositoryProvider));
+});
+
+// -----------------------------------------------------------------------------
+// Core Services
+// -----------------------------------------------------------------------------
 
 final personServiceProvider = Provider<PersonService>((ref) {
   return PersonService(
     ref.watch(personRepositoryProvider),
     validator: ref.watch(personValidatorProvider),
+    history: ref.watch(activityHistoryServiceProvider),
   );
 });
 
 final familyServiceProvider = Provider<FamilyService>((ref) {
-  return FamilyService(ref.watch(familyRepositoryProvider));
+  return FamilyService(
+    ref.watch(familyRepositoryProvider),
+    history: ref.watch(activityHistoryServiceProvider),
+  );
 });
 
 final parentRelationshipServiceProvider = Provider<ParentRelationshipService>((
@@ -71,6 +92,7 @@ final parentRelationshipServiceProvider = Provider<ParentRelationshipService>((
   return ParentRelationshipService(
     ref.watch(parentRelationshipRepositoryProvider),
     ref.watch(personRepositoryProvider),
+    history: ref.watch(activityHistoryServiceProvider),
   );
 });
 
@@ -80,6 +102,7 @@ final partnerRelationshipServiceProvider = Provider<PartnerRelationshipService>(
       ref.watch(partnerRelationshipRepositoryProvider),
       ref.watch(personRepositoryProvider),
       validator: const RelationshipValidator(),
+      history: ref.watch(activityHistoryServiceProvider),
     );
   },
 );
@@ -89,8 +112,15 @@ final relationshipEventServiceProvider = Provider<RelationshipEventService>((
 ) {
   return RelationshipEventService(
     ref.watch(relationshipEventRepositoryProvider),
+    parentRepository: ref.watch(parentRelationshipRepositoryProvider),
+    partnerRepository: ref.watch(partnerRelationshipRepositoryProvider),
+    history: ref.watch(activityHistoryServiceProvider),
   );
 });
+
+// -----------------------------------------------------------------------------
+// Person Commands and Queries
+// -----------------------------------------------------------------------------
 
 final createPersonProvider = Provider<CreatePerson>((ref) {
   return CreatePerson(ref.watch(personServiceProvider));
@@ -116,6 +146,10 @@ final getPeopleProvider = Provider<GetPeople>((ref) {
   return GetPeople(ref.watch(personServiceProvider));
 });
 
+// -----------------------------------------------------------------------------
+// Family Commands and Queries
+// -----------------------------------------------------------------------------
+
 final createFamilyProvider = Provider<CreateFamily>((ref) {
   return CreateFamily(ref.watch(familyServiceProvider));
 });
@@ -139,6 +173,10 @@ final getFamilyProvider = Provider<GetFamily>((ref) {
 final getFamiliesProvider = Provider<GetFamilies>((ref) {
   return GetFamilies(ref.watch(familyServiceProvider));
 });
+
+// -----------------------------------------------------------------------------
+// Parent Relationship Commands and Queries
+// -----------------------------------------------------------------------------
 
 final createParentRelationshipProvider = Provider<CreateParentRelationship>((
   ref,
@@ -173,6 +211,10 @@ final getParentRelationshipProvider = Provider<GetParentRelationship>((ref) {
 final getParentRelationshipsProvider = Provider<GetParentRelationships>((ref) {
   return GetParentRelationships(ref.watch(parentRelationshipServiceProvider));
 });
+
+// -----------------------------------------------------------------------------
+// Partner Relationship Commands and Queries
+// -----------------------------------------------------------------------------
 
 final createPartnerRelationshipProvider = Provider<CreatePartnerRelationship>((
   ref,
@@ -215,6 +257,10 @@ final getPartnerRelationshipsProvider = Provider<GetPartnerRelationships>((
 ) {
   return GetPartnerRelationships(ref.watch(partnerRelationshipServiceProvider));
 });
+
+// -----------------------------------------------------------------------------
+// Relationship Event Commands and Queries
+// -----------------------------------------------------------------------------
 
 final createRelationshipEventProvider = Provider<CreateRelationshipEvent>((
   ref,
