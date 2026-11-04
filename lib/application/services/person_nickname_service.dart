@@ -10,6 +10,10 @@ class PersonNicknameService {
     return repository.getForPerson(personId);
   }
 
+  Future<List<PersonNickname>> getForPeople(Iterable<String> personIds) {
+    return repository.getForPeople(personIds);
+  }
+
   Future<PersonNickname?> getById(String nicknameId) {
     return repository.getById(nicknameId);
   }
@@ -39,9 +43,7 @@ class PersonNicknameService {
         continue;
       }
 
-      final normalized = nickname.toLowerCase();
-
-      if (seen.add(normalized)) {
+      if (seen.add(nickname.toLowerCase())) {
         cleaned.add(nickname);
       }
     }

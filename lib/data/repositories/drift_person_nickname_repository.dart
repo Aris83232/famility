@@ -14,7 +14,23 @@ class DriftPersonNicknameRepository implements PersonNicknameRepository {
       ..where((nickname) => nickname.personId.equals(personId));
 
     final rows = await query.get();
+    return rows.map((row) => row.toDomain()).toList();
+  }
 
+  @override
+  Future<List<domain.PersonNickname>> getForPeople(
+    Iterable<String> personIds,
+  ) async {
+    final ids = personIds.toSet().toList();
+
+    if (ids.isEmpty) {
+      return [];
+    }
+
+    final query = database.select(database.personNicknames)
+      ..where((nickname) => nickname.personId.isIn(ids));
+
+    final rows = await query.get();
     return rows.map((row) => row.toDomain()).toList();
   }
 
@@ -24,7 +40,6 @@ class DriftPersonNicknameRepository implements PersonNicknameRepository {
       ..where((nickname) => nickname.id.equals(nicknameId));
 
     final row = await query.getSingleOrNull();
-
     return row?.toDomain();
   }
 

@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../application/providers/person_nickname_providers.dart';
 import '../../domain/entities/person.dart';
+import '../../domain/entities/person_nickname.dart';
 
-class PersonSelector extends StatefulWidget {
+class PersonSelector extends ConsumerStatefulWidget {
   final List<Person> people;
   final String? selectedPersonId;
   final String? excludePersonId;
@@ -21,10 +24,10 @@ class PersonSelector extends StatefulWidget {
   });
 
   @override
-  State<PersonSelector> createState() => _PersonSelectorState();
+  ConsumerState<PersonSelector> createState() => _PersonSelectorState();
 }
 
-class _PersonSelectorState extends State<PersonSelector> {
+class _PersonSelectorState extends ConsumerState<PersonSelector> {
   String _searchQuery = '';
 
   List<Person> get _availablePeople {
@@ -42,7 +45,9 @@ class _PersonSelectorState extends State<PersonSelector> {
     }).toList();
   }
 
-  List<Person> _filteredPeople() {
+  List<Person> _filteredPeople(
+    Map<String, List<PersonNickname>> nicknamesByPerson,
+  ) {
     final query = _searchQuery.trim().toLowerCase();
 
     if (query.isEmpty) {
@@ -50,7 +55,15 @@ class _PersonSelectorState extends State<PersonSelector> {
     }
 
     return _availablePeople.where((person) {
-      return person.name.toLowerCase().contains(query);
+      if (person.name.toLowerCase().contains(query)) {
+        return true;
+      }
+
+      final nicknames = nicknamesByPerson[person.id] ?? [];
+
+      return nicknames.any(
+        (nickname) => nickname.nickname.toLowerCase().contains(query),
+      );
     }).toList();
   }
 
@@ -71,6 +84,24 @@ class _PersonSelectorState extends State<PersonSelector> {
   }
 
   Future<void> _openSelector() async {
+    final availablePeople = _availablePeople;
+
+    final nicknames = await ref
+        .read(personNicknameServiceProvider)
+        .getForPeople(availablePeople.map((person) => person.id));
+
+    if (!mounted) {
+      return;
+    }
+
+    final nicknamesByPerson = <String, List<PersonNickname>>{};
+
+    for (final nickname in nicknames) {
+      nicknamesByPerson.putIfAbsent(nickname.personId, () => []).add(nickname);
+    }
+
+    _searchQuery = '';
+
     final selected = await showModalBottomSheet<Person?>(
       context: context,
       isScrollControlled: true,
@@ -78,7 +109,7 @@ class _PersonSelectorState extends State<PersonSelector> {
       builder: (context) {
         return StatefulBuilder(
           builder: (context, setModalState) {
-            final people = _filteredPeople();
+            final people = _filteredPeople(nicknamesByPerson);
 
             return SafeArea(
               child: SizedBox(
@@ -96,7 +127,7 @@ class _PersonSelectorState extends State<PersonSelector> {
                         autofocus: true,
                         decoration: InputDecoration(
                           labelText: 'Search',
-                          hintText: 'Search by name',
+                          hintText: 'Search by name or nickname',
                           prefixIcon: const Icon(Icons.search),
                           suffixIcon: _searchQuery.isEmpty
                               ? null
@@ -132,6 +163,21 @@ class _PersonSelectorState extends State<PersonSelector> {
                                   final isSelected =
                                       person.id == widget.selectedPersonId;
 
+                                  final personNicknames =
+                                      nicknamesByPerson[person.id] ?? [];
+
+                                  final subtitleParts = <String>[];
+
+                                  if (person.isUnknownPerson) {
+                                    subtitleParts.add('Unknown person');
+                                  }
+
+                                  if (personNicknames.isNotEmpty) {
+                                    subtitleParts.add(
+                                      'Also known as: ${personNicknames.map((item) => item.nickname).join(', ')}',
+                                    );
+                                  }
+
                                   return ListTile(
                                     leading: CircleAvatar(
                                       child: Text(
@@ -141,9 +187,9 @@ class _PersonSelectorState extends State<PersonSelector> {
                                       ),
                                     ),
                                     title: Text(person.name),
-                                    subtitle: person.isUnknownPerson
-                                        ? const Text('Unknown person')
-                                        : null,
+                                    subtitle: subtitleParts.isEmpty
+                                        ? null
+                                        : Text(subtitleParts.join(' • ')),
                                     trailing: isSelected
                                         ? const Icon(Icons.check)
                                         : null,

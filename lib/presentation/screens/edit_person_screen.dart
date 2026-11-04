@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../application/providers/service_providers.dart';
+import '../../application/providers/person_nickname_providers.dart';
 import '../../domain/entities/person.dart';
 import '../../domain/enums/gender.dart';
 import '../../domain/value_objects/family_date.dart';
@@ -22,6 +23,7 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
   final _firstNameController = TextEditingController();
   final _middleNameController = TextEditingController();
   final _lastNameController = TextEditingController();
+  final _nicknameController = TextEditingController();
   final _birthPlaceController = TextEditingController();
   final _deathPlaceController = TextEditingController();
   final _biographyController = TextEditingController();
@@ -48,6 +50,7 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
     _firstNameController.dispose();
     _middleNameController.dispose();
     _lastNameController.dispose();
+    _nicknameController.dispose();
     _birthPlaceController.dispose();
     _deathPlaceController.dispose();
     _biographyController.dispose();
@@ -68,11 +71,22 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
         return;
       }
 
+      final nicknames = await ref
+          .read(personNicknameServiceProvider)
+          .getForPerson(person.id);
+
+      if (!mounted) return;
+
       _person = person;
 
       _firstNameController.text = person.firstName ?? '';
       _middleNameController.text = person.middleName ?? '';
       _lastNameController.text = person.lastName ?? '';
+
+      _nicknameController.text = nicknames
+          .map((nickname) => nickname.nickname)
+          .join('\n');
+
       _birthPlaceController.text = person.birthPlace ?? '';
       _deathPlaceController.text = person.deathPlace ?? '';
       _biographyController.text = person.biography ?? '';
@@ -100,8 +114,15 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
 
   String? _nullableText(TextEditingController controller) {
     final value = controller.text.trim();
-
     return value.isEmpty ? null : value;
+  }
+
+  List<String> _parseNicknames() {
+    return _nicknameController.text
+        .split('\n')
+        .map((value) => value.trim())
+        .where((value) => value.isNotEmpty)
+        .toList();
   }
 
   String? _buildDisplayName() {
@@ -170,6 +191,12 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
         return;
       }
 
+      await ref
+          .read(personNicknameServiceProvider)
+          .replaceForPerson(person.id, _parseNicknames());
+
+      if (!mounted) return;
+
       Navigator.of(context).pop(true);
     } catch (error) {
       if (!mounted) return;
@@ -228,6 +255,7 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
               'Personal Information',
               style: Theme.of(context).textTheme.headlineSmall,
             ),
+
             const SizedBox(height: 24),
 
             TextFormField(
@@ -288,7 +316,28 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
 
             const SizedBox(height: 32),
 
+            Text('Nicknames', style: Theme.of(context).textTheme.titleLarge),
+
+            const SizedBox(height: 12),
+
+            TextFormField(
+              controller: _nicknameController,
+              textCapitalization: TextCapitalization.words,
+              maxLines: 3,
+              minLines: 2,
+              decoration: const InputDecoration(
+                labelText: 'Nicknames',
+                hintText: 'Enter one nickname per line',
+                helperText: 'You can add, edit or remove multiple nicknames.',
+                border: OutlineInputBorder(),
+                alignLabelWithHint: true,
+              ),
+            ),
+
+            const SizedBox(height: 32),
+
             Text('Birth', style: Theme.of(context).textTheme.titleLarge),
+
             const SizedBox(height: 12),
 
             FamilyDateEditor(
@@ -315,6 +364,7 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
             const SizedBox(height: 32),
 
             Text('Death', style: Theme.of(context).textTheme.titleLarge),
+
             const SizedBox(height: 12),
 
             FamilyDateEditor(
@@ -344,6 +394,7 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
               'Additional Information',
               style: Theme.of(context).textTheme.titleLarge,
             ),
+
             const SizedBox(height: 16),
 
             TextFormField(

@@ -10,6 +10,7 @@ import '../../domain/enums/gender.dart';
 import '../widgets/child_relationship_section.dart';
 import '../widgets/parent_relationship_section.dart';
 import '../widgets/partner_relationship_section.dart';
+import '../widgets/person_nickname_section.dart';
 
 class PersonProfileScreen extends ConsumerStatefulWidget {
   final String personId;
@@ -283,7 +284,17 @@ class _PersonProfileScreenState extends ConsumerState<PersonProfileScreen> {
                   name: _displayName(person),
                   gender: _genderLabel(person.gender),
                 ),
-                const SizedBox(height: 24),
+
+                const SizedBox(height: 16),
+
+                _SectionCard(
+                  title: 'Nicknames',
+                  icon: Icons.badge_outlined,
+                  children: [PersonNicknameSection(personId: person.id)],
+                ),
+
+                const SizedBox(height: 16),
+
                 _SectionCard(
                   title: 'Birth',
                   icon: Icons.cake_outlined,
@@ -300,7 +311,9 @@ class _PersonProfileScreenState extends ConsumerState<PersonProfileScreen> {
                     ),
                   ],
                 ),
+
                 const SizedBox(height: 16),
+
                 _SectionCard(
                   title: 'Death',
                   icon: Icons.event_outlined,
@@ -317,6 +330,7 @@ class _PersonProfileScreenState extends ConsumerState<PersonProfileScreen> {
                     ),
                   ],
                 ),
+
                 if (person.biography?.trim().isNotEmpty == true) ...[
                   const SizedBox(height: 16),
                   _SectionCard(
@@ -330,6 +344,7 @@ class _PersonProfileScreenState extends ConsumerState<PersonProfileScreen> {
                     ],
                   ),
                 ],
+
                 if (person.notes?.trim().isNotEmpty == true) ...[
                   const SizedBox(height: 16),
                   _SectionCard(
@@ -343,7 +358,9 @@ class _PersonProfileScreenState extends ConsumerState<PersonProfileScreen> {
                     ],
                   ),
                 ],
+
                 const SizedBox(height: 16),
+
                 _SectionCard(
                   title: 'Relationships',
                   icon: Icons.account_tree_outlined,
@@ -370,18 +387,23 @@ class _PersonProfileScreenState extends ConsumerState<PersonProfileScreen> {
                     PartnerRelationshipSection(person: person),
                   ],
                 ),
+
                 const SizedBox(height: 24),
+
                 OutlinedButton.icon(
                   onPressed: _editPerson,
                   icon: const Icon(Icons.edit),
                   label: const Text('Edit Person'),
                 ),
+
                 const SizedBox(height: 12),
+
                 OutlinedButton.icon(
                   onPressed: () => _deletePerson(person),
                   icon: const Icon(Icons.delete_outline),
                   label: const Text('Delete Person'),
                 ),
+
                 const SizedBox(height: 24),
               ],
             ),
