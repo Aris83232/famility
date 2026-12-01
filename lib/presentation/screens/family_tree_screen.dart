@@ -6,6 +6,7 @@ import '../../application/providers/family_graph_providers.dart';
 import '../../application/providers/tree_layout_providers.dart';
 import '../../domain/tree_layout/tree_layout.dart';
 import '../widgets/family_tree/family_tree_view.dart';
+import '../widgets/family_tree/relationship_legend.dart';
 
 class FamilyTreeScreen extends ConsumerStatefulWidget {
   final String familyId;
@@ -59,6 +60,10 @@ class _FamilyTreeScreenState extends ConsumerState<FamilyTreeScreen> {
     _transformationController.value = Matrix4.identity();
   }
 
+  Future<void> _showRelationshipLegend() async {
+    await RelationshipLegend.show(context);
+  }
+
   Future<void> _openPerson(String personId) async {
     await Navigator.of(context)
         .pushNamed(AppRouter.personProfile, arguments: personId);
@@ -85,6 +90,11 @@ class _FamilyTreeScreenState extends ConsumerState<FamilyTreeScreen> {
       appBar: AppBar(
         title: const Text('Family Tree'),
         actions: [
+          IconButton(
+            tooltip: 'Relationship legend',
+            onPressed: _showRelationshipLegend,
+            icon: const Icon(Icons.info_outline),
+          ),
           IconButton(
             tooltip: 'Reset viewport',
             onPressed: _resetViewport,
