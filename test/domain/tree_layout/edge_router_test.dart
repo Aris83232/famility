@@ -128,23 +128,28 @@ void main() {
           fixtures.person('p1'),
           fixtures.person('p2'),
           fixtures.person('p3'),
+          fixtures.person('p4'),
         ],
-        partners: [fixtures.partner('p1', 'p2'), fixtures.partner('p1', 'p3')],
+        partners: [
+          fixtures.partner('p1', 'p2'),
+          fixtures.partner('p1', 'p3'),
+          fixtures.partner('p1', 'p4'),
+        ],
       );
 
       final positioning = positioner.position(graph);
       final edges = router.route(graph, positioning);
 
-      final edge = edges.firstWhere((edge) => edge.targetPersonId == 'p3');
-
       final source = positioning.nodeById('p1')!;
 
-      expect(edges, hasLength(2));
-      expect(edge.points.length, greaterThan(2));
+      final nonAdjacentEdges = edges
+          .where((edge) => edge.points.any((point) => point.y < source.top))
+          .toList();
 
-      expect(edge.points.any((point) => point.y < source.top), isTrue);
-
-      expect(isOrthogonal(edge), isTrue);
+      expect(edges, hasLength(3));
+      expect(nonAdjacentEdges, hasLength(1));
+      expect(nonAdjacentEdges.single.points.length, greaterThan(2));
+      expect(isOrthogonal(nonAdjacentEdges.single), isTrue);
     });
 
     test('routes cross-generation partners', () {
