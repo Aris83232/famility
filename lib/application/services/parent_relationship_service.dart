@@ -96,12 +96,10 @@ class ParentRelationshipService {
   }
 
   Future<void> deleteRelationship(String relationshipId) async {
-    final existing = history == null
-        ? null
-        : await relationshipRepository.getById(
-            relationshipId,
-            includeDeleted: true,
-          );
+    final existing = await relationshipRepository.getById(
+      relationshipId,
+      includeDeleted: true,
+    );
 
     if (existing == null || existing.isDeleted) return;
 
@@ -120,12 +118,10 @@ class ParentRelationshipService {
   }
 
   Future<void> restoreRelationship(String relationshipId) async {
-    final existing = history == null
-        ? null
-        : await relationshipRepository.getById(
-            relationshipId,
-            includeDeleted: true,
-          );
+    final existing = await relationshipRepository.getById(
+      relationshipId,
+      includeDeleted: true,
+    );
 
     if (existing == null || !existing.isDeleted) return;
 
