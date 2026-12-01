@@ -98,6 +98,8 @@ class GenerationResolver {
     required Map<String, Set<String>> parents,
     required Set<String> unresolved,
   }) {
+    final partnerPairs = <(String, String)>[];
+
     for (final id in personIds) {
       if (unresolved.contains(id)) continue;
 
@@ -106,18 +108,30 @@ class GenerationResolver {
             ..sort();
 
       for (final partnerId in partnerIds) {
-        if (partnerId == id || unresolved.contains(partnerId)) {
+        if (id.compareTo(partnerId) >= 0 ||
+            unresolved.contains(partnerId) ||
+            !generations.containsKey(partnerId)) {
           continue;
         }
 
-        final firstGeneration = generations[id]!;
-        final secondGeneration = generations[partnerId]!;
+        partnerPairs.add((id, partnerId));
+      }
+    }
+
+    bool changed;
+
+    do {
+      changed = false;
+
+      for (final (firstId, secondId) in partnerPairs) {
+        final firstGeneration = generations[firstId]!;
+        final secondGeneration = generations[secondId]!;
 
         if (firstGeneration == secondGeneration) {
           continue;
         }
 
-        final lowerId = firstGeneration < secondGeneration ? id : partnerId;
+        final lowerId = firstGeneration < secondGeneration ? firstId : secondId;
 
         final targetGeneration = firstGeneration > secondGeneration
             ? firstGeneration
@@ -131,9 +145,10 @@ class GenerationResolver {
           parents: parents,
         )) {
           generations[lowerId] = targetGeneration;
+          changed = true;
         }
       }
-    }
+    } while (changed);
   }
 
   bool _canMove({
@@ -143,6 +158,10 @@ class GenerationResolver {
     required Map<String, Set<String>> children,
     required Map<String, Set<String>> parents,
   }) {
+    if (targetGeneration <= generations[personId]!) {
+      return false;
+    }
+
     for (final parentId in parents[personId]!) {
       if (generations[parentId]! >= targetGeneration) {
         return false;
