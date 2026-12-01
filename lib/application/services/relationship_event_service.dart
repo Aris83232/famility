@@ -32,11 +32,7 @@ class RelationshipEventService {
   Future<void> createEvent(RelationshipEvent event) async {
     await eventRepository.save(event);
 
-    await _recordHistory(
-      event,
-      HistoryAction.created,
-      'created',
-    );
+    await _recordHistory(event, HistoryAction.created, 'created');
   }
 
   Future<void> updateEvent(RelationshipEvent event) async {
@@ -61,11 +57,7 @@ class RelationshipEventService {
     await eventRepository.delete(eventId);
 
     if (existing != null) {
-      await _recordHistory(
-        existing,
-        HistoryAction.deleted,
-        'deleted',
-      );
+      await _recordHistory(existing, HistoryAction.deleted, 'deleted');
     }
   }
 
@@ -76,9 +68,7 @@ class RelationshipEventService {
   ) async {
     if (history == null) return;
 
-    final context = await _getRelationshipContext(
-      event.relationshipId,
-    );
+    final context = await _getRelationshipContext(event.relationshipId);
 
     if (context == null) return;
 
@@ -96,7 +86,7 @@ class RelationshipEventService {
   }
 
   Future<({String familyId, String personId, String relatedPersonId})?>
-      _getRelationshipContext(String relationshipId) async {
+  _getRelationshipContext(String relationshipId) async {
     final parent = await parentRepository?.getById(
       relationshipId,
       includeDeleted: true,
