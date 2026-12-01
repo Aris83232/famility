@@ -24,6 +24,15 @@ class _FamilyHomeScreenState extends ConsumerState<FamilyHomeScreen> {
     return (family, people);
   }
 
+  Future<void> _openFamilyTree() async {
+    await Navigator.of(context)
+        .pushNamed(AppRouter.familyTree, arguments: widget.familyId);
+
+    if (!mounted) return;
+
+    setState(() {});
+  }
+
   Future<void> _addPerson() async {
     await Navigator.of(context)
         .pushNamed(AppRouter.createPerson, arguments: widget.familyId);
@@ -138,6 +147,12 @@ class _FamilyHomeScreenState extends ConsumerState<FamilyHomeScreen> {
               ),
               const SizedBox(height: 24),
               FilledButton.icon(
+                onPressed: _openFamilyTree,
+                icon: const Icon(Icons.account_tree_outlined),
+                label: const Text('View Family Tree'),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
                 onPressed: _addPerson,
                 icon: const Icon(Icons.person_add),
                 label: const Text('Add Person'),

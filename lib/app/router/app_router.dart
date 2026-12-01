@@ -5,6 +5,7 @@ import '../../presentation/screens/create_family_screen.dart';
 import '../../presentation/screens/create_person_screen.dart';
 import '../../presentation/screens/edit_person_screen.dart';
 import '../../presentation/screens/family_home_screen.dart';
+import '../../presentation/screens/family_tree_screen.dart';
 import '../../presentation/screens/home_screen.dart';
 import '../../presentation/screens/person_profile_screen.dart';
 
@@ -22,6 +23,7 @@ abstract final class AppRouter {
   static const home = '/';
   static const createFamily = '/create-family';
   static const family = '/family';
+  static const familyTree = '/family/tree';
   static const createPerson = '/create-person';
   static const personProfile = '/person';
   static const editPerson = '/person/edit';
@@ -44,6 +46,18 @@ abstract final class AppRouter {
 
         return MaterialPageRoute(
           builder: (_) => FamilyHomeScreen(familyId: familyId),
+          settings: settings,
+        );
+
+      case familyTree:
+        final familyId = settings.arguments;
+
+        if (familyId is! String || familyId.trim().isEmpty) {
+          return _errorRoute('Invalid family ID.');
+        }
+
+        return MaterialPageRoute(
+          builder: (_) => FamilyTreeScreen(familyId: familyId),
           settings: settings,
         );
 
