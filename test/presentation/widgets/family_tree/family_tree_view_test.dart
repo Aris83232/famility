@@ -358,9 +358,55 @@ void main() {
 
       await pumpTree(tester, layout: layout);
 
-      expect(find.byType(PersonNode), findsNWidgets(100));
+      await _verifyLargeTreeViewport(tester);
 
       expect(tester.takeException(), isNull);
     });
   });
+}
+
+Future<void> _verifyLargeTreeViewport(WidgetTester tester) async {
+  // Exercise the complete layout through the viewport.
+  await tester.pumpAndSettle();
+  final largeTree = tester.widget<FamilyTreeView>(find.byType(FamilyTreeView));
+  final viewerFinder = find.byType(InteractiveViewer);
+  final viewer = tester.widget<InteractiveViewer>(viewerFinder);
+  final camera = viewer.transformationController!;
+  final opening = camera.value;
+  final window = tester.getRect(viewerFinder);
+  final cards = find.byType(PersonNode);
+  final peopleInTree = largeTree.layout.nodes;
+  expect(peopleInTree, hasLength(100));
+  expect(peopleInTree.map((node) => node.id).toSet(), hasLength(100));
+  expect(cards.evaluate(), isNotEmpty);
+  expect(cards.evaluate().length, lessThan(100));
+  expect(
+    List.generate(
+      cards.evaluate().length,
+      (i) => tester.getRect(cards.at(i)),
+    ).any(window.overlaps),
+    isTrue,
+    reason: 'At least one person must be visible on opening.',
+  );
+  expect(tester.takeException(), isNull);
+
+  // Visit every card without requiring the other 99 to stay mounted.
+  for (final person in peopleInTree) {
+    camera.value = Matrix4.translationValues(
+      window.width / 2 - person.center.x,
+      window.height / 2 - person.center.y,
+      0,
+    );
+    await tester.pumpAndSettle();
+    final card = find.byKey(ValueKey('tree-person-${person.id}'));
+    expect(card, findsOneWidget);
+    expect(
+      window.contains(tester.getCenter(card)),
+      isTrue,
+      reason: 'Could not bring ${person.id} into the viewport.',
+    );
+    expect(tester.takeException(), isNull);
+  }
+  camera.value = opening;
+  await tester.pumpAndSettle();
 }
