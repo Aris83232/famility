@@ -2,18 +2,33 @@ import 'dart:collection';
 import 'dart:math' as math;
 
 import 'node_positioning_result.dart';
+import 'routing_spatial_index.dart';
 import 'tree_node.dart';
 import 'tree_point.dart';
 
 /// Finds orthogonal routes inside the existing canvas without crossing cards.
 class OrthogonalPathFinder {
-  const OrthogonalPathFinder();
+  final bool useSpatialIndex;
+
+  const OrthogonalPathFinder({this.useSpatialIndex = true});
 
   static const double _clearance = 6;
   static const double _bendCost = 12;
   static const double _crossingCost = 300;
   static const double _overlapCost = 3;
 
+  OrthogonalRoutingSession createSession(
+    NodePositioningResult positioning, {
+    RoutingStatistics? statistics,
+  }) {
+    return OrthogonalRoutingSession._(
+      positioning,
+      statistics,
+      useSpatialIndex: useSpatialIndex,
+    );
+  }
+
+  // Standalone calls retain the original public API.
   List<TreePoint> find({
     required NodePositioningResult positioning,
     required TreeNode source,
@@ -22,16 +37,33 @@ class OrthogonalPathFinder {
     List<List<TreePoint>> alternatives = const [],
     List<List<TreePoint>> previousRoutes = const [],
   }) {
+    final session = createSession(positioning);
+    for (final route in previousRoutes) {
+      session.addRoute(route);
+    }
+
+    return findInSession(
+      session: session,
+      source: source,
+      target: target,
+      preferredPath: preferredPath,
+      alternatives: alternatives,
+    );
+  }
+
+  // The router shares one session across all edges in a layout.
+  List<TreePoint> findInSession({
+    required OrthogonalRoutingSession session,
+    required TreeNode source,
+    required TreeNode target,
+    required List<TreePoint> preferredPath,
+    List<List<TreePoint>> alternatives = const [],
+  }) {
     if (preferredPath.length < 2) return const [];
 
     final start = preferredPath.first;
     final end = preferredPath.last;
-    final routing = _RoutingGeometry(
-      positioning,
-      source,
-      target,
-      previousRoutes,
-    );
+    final routing = _RoutingGeometry(session, source, target);
 
     // The fast path covers ordinary links and nearby alternative lanes.
     List<TreePoint>? best;
@@ -45,6 +77,15 @@ class OrthogonalPathFinder {
       }
 
       final points = _simplify(candidate);
+
+      // Interaction penalties are nonnegative. A candidate whose basic
+      // length and bend cost cannot win needs no geometry queries.
+      if (routing.baseCost(points) >= bestCost - 0.000001) {
+        session._statistics?._recordSkippedCandidate();
+        continue;
+      }
+
+      session._statistics?._recordEvaluatedCandidate();
       if (!routing.isClear(points)) continue;
 
       final cost = routing.cost(points);
@@ -77,30 +118,11 @@ class OrthogonalPathFinder {
       return routing.isClear([start, end]) ? [start, end] : null;
     }
 
-    final layout = routing.positioning;
+    routing.session._statistics?._recordGridSearch();
 
-    final xs = <double>{0, layout.width, start.x, end.x};
-    final ys = <double>{0, layout.height, start.y, end.y};
-
-    void addCoordinate(Set<double> axis, double value, double bound) {
-      if (value >= 0 && value <= bound) axis.add(value);
-    }
-
-    for (final node in layout.nodes) {
-      for (final x in [node.left, node.right]) {
-        addCoordinate(xs, x, layout.width);
-        addCoordinate(xs, x - _clearance, layout.width);
-        addCoordinate(xs, x + _clearance, layout.width);
-      }
-      for (final y in [node.top, node.bottom]) {
-        addCoordinate(ys, y, layout.height);
-        addCoordinate(ys, y - _clearance, layout.height);
-        addCoordinate(ys, y + _clearance, layout.height);
-      }
-    }
-
-    final xValues = xs.toList()..sort();
-    final yValues = ys.toList()..sort();
+    final (baseXs, baseYs) = routing.session._baseCoordinates;
+    final xValues = <double>{...baseXs, start.x, end.x}.toList()..sort();
+    final yValues = <double>{...baseYs, start.y, end.y}.toList()..sort();
     final columns = xValues.length;
 
     // Direction is part of the state so different approaches to the same
@@ -122,6 +144,12 @@ class OrthogonalPathFinder {
 
     final distances = <int, double>{initial: 0};
     final parents = <int, int>{};
+
+    // Clearance is symmetric, while intersection penalties in the grid
+    // are directional because arrival at an intersection is counted.
+    final clearCache = <(int, int), bool>{};
+    final interactionCache = <(int, int), double>{};
+
     var sequence = 0;
 
     final queue = SplayTreeSet<_SearchEntry>((a, b) {
@@ -138,6 +166,8 @@ class OrthogonalPathFinder {
       queue.remove(entry);
 
       if (distances[entry.state] != entry.cost) continue;
+
+      routing.session._statistics?._recordExpandedState();
 
       final cell = entry.state ~/ 3;
       final incoming = entry.state % 3;
@@ -181,9 +211,15 @@ class OrthogonalPathFinder {
           continue;
         }
 
-        if (!routing.segmentIsClear(from, to, clearance: clearance)) {
-          continue;
-        }
+        final nextCell = nextY * columns + nextX;
+        final clearKey = cell < nextCell ? (cell, nextCell) : (nextCell, cell);
+
+        final clear = clearCache.putIfAbsent(
+          clearKey,
+          () => routing.segmentIsClear(from, to, clearance: clearance),
+        );
+
+        if (!clear) continue;
 
         final nextState = stateId(nextX, nextY, direction);
         final turn = incoming != 0 && incoming != direction;
@@ -192,7 +228,10 @@ class OrthogonalPathFinder {
             entry.cost +
             _distance(from, to) +
             (turn ? _bendCost : 0.0) +
-            routing.interactionCost(from, to, includeArrival: true);
+            interactionCache.putIfAbsent((
+              cell,
+              nextCell,
+            ), () => routing.interactionCost(from, to, includeArrival: true));
 
         if (cost >= (distances[nextState] ?? double.infinity)) continue;
 
@@ -208,22 +247,124 @@ class OrthogonalPathFinder {
   }
 }
 
-class _RoutingGeometry {
+/// Optional cumulative work counters, independent of hardware speed.
+class RoutingStatistics {
+  int _obstacleChecks = 0;
+  int _segmentChecks = 0;
+  int _evaluatedCandidates = 0;
+  int _skippedCandidates = 0;
+  int _gridSearches = 0;
+  int _gridCoordinateBuilds = 0;
+  int _expandedStates = 0;
+
+  int get obstacleChecks => _obstacleChecks;
+  int get segmentChecks => _segmentChecks;
+  int get evaluatedCandidates => _evaluatedCandidates;
+  int get skippedCandidates => _skippedCandidates;
+  int get gridSearches => _gridSearches;
+  int get gridCoordinateBuilds => _gridCoordinateBuilds;
+  int get expandedStates => _expandedStates;
+
+  void _recordObstacleCheck() {
+    _obstacleChecks++;
+  }
+
+  void _recordSegmentCheck() {
+    _segmentChecks++;
+  }
+
+  void _recordEvaluatedCandidate() {
+    _evaluatedCandidates++;
+  }
+
+  void _recordSkippedCandidate() {
+    _skippedCandidates++;
+  }
+
+  void _recordGridSearch() {
+    _gridSearches++;
+  }
+
+  void _recordGridCoordinateBuild() {
+    _gridCoordinateBuilds++;
+  }
+
+  void _recordExpandedState() {
+    _expandedStates++;
+  }
+}
+
+/// Owns all reusable geometry for one layout. No state survives a layout.
+class OrthogonalRoutingSession {
   final NodePositioningResult positioning;
+  final RoutingStatistics? _statistics;
+  final RoutingSpatialIndex<TreeNode> _obstacles;
+  final RoutingSpatialIndex<(TreePoint, TreePoint)> _segments;
+
+  late final (Set<double>, Set<double>) _baseCoordinates =
+      _buildBaseCoordinates();
+
+  OrthogonalRoutingSession._(
+    this.positioning,
+    this._statistics, {
+    required bool useSpatialIndex,
+  }) : _obstacles = RoutingSpatialIndex<TreeNode>(enabled: useSpatialIndex),
+       _segments = RoutingSpatialIndex<(TreePoint, TreePoint)>(
+         enabled: useSpatialIndex,
+       ) {
+    for (final node in positioning.nodes) {
+      _obstacles.add(
+        node,
+        RoutingBounds(node.left, node.top, node.right, node.bottom),
+      );
+    }
+  }
+
+  /// Add a completed edge exactly once, in routing order.
+  void addRoute(List<TreePoint> points) {
+    for (var i = 1; i < points.length; i++) {
+      final a = points[i - 1];
+      final b = points[i];
+      if (a != b) _segments.add((a, b), RoutingBounds.segment(a, b));
+    }
+  }
+
+  (Set<double>, Set<double>) _buildBaseCoordinates() {
+    _statistics?._recordGridCoordinateBuild();
+
+    final xs = <double>{0, positioning.width};
+    final ys = <double>{0, positioning.height};
+    const clearance = OrthogonalPathFinder._clearance;
+
+    void addCoordinate(Set<double> axis, double value, double bound) {
+      if (value >= 0 && value <= bound) axis.add(value);
+    }
+
+    for (final node in positioning.nodes) {
+      for (final x in [node.left, node.right]) {
+        addCoordinate(xs, x, positioning.width);
+        addCoordinate(xs, x - clearance, positioning.width);
+        addCoordinate(xs, x + clearance, positioning.width);
+      }
+      for (final y in [node.top, node.bottom]) {
+        addCoordinate(ys, y, positioning.height);
+        addCoordinate(ys, y - clearance, positioning.height);
+        addCoordinate(ys, y + clearance, positioning.height);
+      }
+    }
+
+    return (xs, ys);
+  }
+}
+
+class _RoutingGeometry {
+  final OrthogonalRoutingSession session;
   final TreeNode source;
   final TreeNode target;
-  final List<(TreePoint, TreePoint)> previousSegments;
 
-  _RoutingGeometry(
-    this.positioning,
-    this.source,
-    this.target,
-    List<List<TreePoint>> previousRoutes,
-  ) : previousSegments = [
-        for (final route in previousRoutes)
-          for (var i = 1; i < route.length; i++)
-            if (route[i - 1] != route[i]) (route[i - 1], route[i]),
-      ];
+  _RoutingGeometry(this.session, this.source, this.target);
+
+  NodePositioningResult get positioning => session.positioning;
 
   bool inBounds(TreePoint point) =>
       point.x >= 0 &&
@@ -244,7 +385,14 @@ class _RoutingGeometry {
     if (!inBounds(a) || !inBounds(b)) return false;
     if (a.x != b.x && a.y != b.y) return false;
 
-    for (final node in positioning.nodes) {
+    final bounds = RoutingBounds.segment(
+      a,
+      b,
+    ).expanded(clearance > 0 ? clearance + 0.000000001 : 0);
+
+    for (final node in session._obstacles.query(bounds)) {
+      session._statistics?._recordObstacleCheck();
+
       final margin = node.id == source.id || node.id == target.id
           ? 0.0
           : clearance;
@@ -271,6 +419,22 @@ class _RoutingGeometry {
       }
     }
     return true;
+  }
+
+  double baseCost(List<TreePoint> points) {
+    var result = 0.0;
+
+    for (var i = 1; i < points.length; i++) {
+      result += _distance(points[i - 1], points[i]);
+
+      if (i > 1 &&
+          (points[i - 2].x == points[i - 1].x) !=
+              (points[i - 1].x == points[i].x)) {
+        result += OrthogonalPathFinder._bendCost;
+      }
+    }
+
+    return result;
   }
 
   double cost(List<TreePoint> points) {
@@ -300,7 +464,11 @@ class _RoutingGeometry {
     var result = 0.0;
     final horizontal = a.y == b.y;
 
-    for (final (c, d) in previousSegments) {
+    final bounds = RoutingBounds.segment(a, b);
+
+    for (final (c, d) in session._segments.query(bounds)) {
+      session._statistics?._recordSegmentCheck();
+
       final otherHorizontal = c.y == d.y;
 
       if (horizontal == otherHorizontal) {

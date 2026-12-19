@@ -17,6 +17,7 @@ class EdgeRouter {
     FamilyGraph graph,
     NodePositioningResult positioning, {
     TreeLayoutOptions options = const TreeLayoutOptions(),
+    RoutingStatistics? statistics,
   }) {
     if (positioning.isEmpty) return const [];
 
@@ -41,62 +42,81 @@ class EdgeRouter {
       }
     }
 
-    // Route simple partner links first to preserve direct couple lines.
-    // All remaining edges are processed in a stable order.
-    final ordered = pending.values.toList()
-      ..sort((a, b) {
-        final priority = _priority(
-          a,
-          positioning,
-        ).compareTo(_priority(b, positioning));
-        return priority != 0 ? priority : a.id.compareTo(b.id);
-      });
+    if (pending.isEmpty) return const [];
 
-    final edges = <TreeEdge>[];
-    final previousRoutes = <List<TreePoint>>[];
+    final rows = <int, List<TreeNode>>{};
 
-    for (final edge in ordered) {
+    for (final node in positioning.nodes) {
+      rows.putIfAbsent(node.generation, () => <TreeNode>[]).add(node);
+    }
+
+    final rowIndex = {
+      for (final entry in rows.entries) entry.key: _GenerationRow(entry.value),
+    };
+
+    // Compute priorities and adjacency once per edge instead of scanning
+    // the family repeatedly from inside the sort comparator.
+    final planned = <_PlannedEdge>[];
+
+    for (final edge in pending.values) {
       final source = positioning.nodeById(edge.sourcePersonId)!;
       final target = positioning.nodeById(edge.targetPersonId)!;
 
-      final candidates = edge.isParentChild
-          ? _parentChildPaths(source, target, positioning, options)
-          : _partnerPaths(source, target, positioning, options);
+      final sameRow = source.generation == target.generation;
+      final adjacentPartners =
+          edge.isPartner &&
+          sameRow &&
+          !rowIndex[source.generation]!.hasIntermediate(source, target);
 
-      final points = pathFinder.find(
-        positioning: positioning,
-        source: source,
-        target: target,
+      final priority = adjacentPartners
+          ? 0
+          : edge.isParentChild &&
+                target.generation == source.generation + 1 &&
+                target.top >= source.bottom
+          ? 1
+          : 2;
+
+      planned.add(
+        _PlannedEdge(edge, source, target, priority, adjacentPartners),
+      );
+    }
+
+    planned.sort((a, b) {
+      final priority = a.priority.compareTo(b.priority);
+      return priority != 0 ? priority : a.edge.id.compareTo(b.edge.id);
+    });
+
+    final edges = <TreeEdge>[];
+    final session = pathFinder.createSession(
+      positioning,
+      statistics: statistics,
+    );
+
+    for (final plan in planned) {
+      final candidates = plan.edge.isParentChild
+          ? _parentChildPaths(plan.source, plan.target, positioning, options)
+          : _partnerPaths(
+              plan.source,
+              plan.target,
+              positioning,
+              options,
+              adjacentPartners: plan.adjacentPartners,
+            );
+
+      final points = pathFinder.findInSession(
+        session: session,
+        source: plan.source,
+        target: plan.target,
         preferredPath: candidates.first,
         alternatives: candidates.skip(1).toList(),
-        previousRoutes: previousRoutes,
       );
 
-      edges.add(edge.withPoints(points));
-      if (points.length >= 2) previousRoutes.add(points);
+      edges.add(plan.edge.withPoints(points));
+      session.addRoute(points);
     }
 
     edges.sort((a, b) => a.id.compareTo(b.id));
     return List.unmodifiable(edges);
-  }
-
-  int _priority(TreeEdge edge, NodePositioningResult positioning) {
-    final source = positioning.nodeById(edge.sourcePersonId)!;
-    final target = positioning.nodeById(edge.targetPersonId)!;
-
-    if (edge.isPartner &&
-        source.generation == target.generation &&
-        !_hasIntermediateNode(source, target, positioning)) {
-      return 0;
-    }
-
-    if (edge.isParentChild &&
-        target.generation == source.generation + 1 &&
-        target.top >= source.bottom) {
-      return 1;
-    }
-
-    return 2;
   }
 
   List<List<TreePoint>> _parentChildPaths(
@@ -119,35 +139,18 @@ class EdgeRouter {
     return _sidePaths(source, target, positioning, options);
   }
 
-  bool _hasIntermediateNode(
-    TreeNode source,
-    TreeNode target,
-    NodePositioningResult positioning,
-  ) {
-    final left = source.center.x <= target.center.x ? source : target;
-    final right = left.id == source.id ? target : source;
-
-    return positioning.nodes.any(
-      (node) =>
-          node.id != source.id &&
-          node.id != target.id &&
-          node.generation == source.generation &&
-          node.left < right.left &&
-          node.right > left.right,
-    );
-  }
-
   List<List<TreePoint>> _partnerPaths(
     TreeNode source,
     TreeNode target,
     NodePositioningResult positioning,
-    TreeLayoutOptions options,
-  ) {
+    TreeLayoutOptions options, {
+    required bool adjacentPartners,
+  }) {
     if (source.generation != target.generation) {
       return _sidePaths(source, target, positioning, options);
     }
 
-    if (!_hasIntermediateNode(source, target, positioning)) {
+    if (adjacentPartners) {
       final sourceIsLeft = source.center.x <= target.center.x;
       return [
         [
@@ -211,4 +214,72 @@ class EdgeRouter {
     TreePoint(end.x, y),
     end,
   ];
+}
+
+class _PlannedEdge {
+  final TreeEdge edge;
+  final TreeNode source;
+  final TreeNode target;
+  final int priority;
+  final bool adjacentPartners;
+
+  const _PlannedEdge(
+    this.edge,
+    this.source,
+    this.target,
+    this.priority,
+    this.adjacentPartners,
+  );
+}
+
+/// Left-sorted row plus prefix maximum right edges. The binary search
+/// also supports custom positioning with unequal or overlapping cards.
+class _GenerationRow {
+  final List<TreeNode> _nodes;
+  final List<double> _prefixRight = [];
+
+  _GenerationRow(List<TreeNode> nodes)
+    : _nodes = List<TreeNode>.of(nodes)
+        ..sort((a, b) {
+          final comparison = a.left.compareTo(b.left);
+          return comparison != 0 ? comparison : a.id.compareTo(b.id);
+        }) {
+    var maximum = double.negativeInfinity;
+    for (final node in _nodes) {
+      maximum = math.max(maximum, node.right);
+      _prefixRight.add(maximum);
+    }
+  }
+
+  bool hasIntermediate(TreeNode source, TreeNode target) {
+    final left = source.center.x <= target.center.x ? source : target;
+    final right = left.id == source.id ? target : source;
+
+    // Find the first position whose prefix can extend beyond left.right.
+    var low = 0;
+    var high = _nodes.length;
+
+    while (low < high) {
+      final middle = (low + high) ~/ 2;
+      if (_prefixRight[middle] <= left.right) {
+        low = middle + 1;
+      } else {
+        high = middle;
+      }
+    }
+
+    for (var i = low; i < _nodes.length; i++) {
+      final node = _nodes[i];
+
+      if (node.left >= right.left) break;
+
+      if (node.id != source.id &&
+          node.id != target.id &&
+          node.right > left.right) {
+        return true;
+      }
+    }
+
+    return false;
+  }
 }
